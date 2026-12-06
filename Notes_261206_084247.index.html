@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>M9 Salon POS & Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --vip: #b45309;
+      --vip-bg: #fef3c7;
+      --aba: #005b7f;
+      --cash: #15803d;
+      --expense: #b91c1c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', 'Battambang', sans-serif; background: var(--bg); color: #0f172a; padding-bottom: 85px; }
+
+    /* Role Screen */
+    #roleScreen {
+      position: fixed; inset: 0; background: var(--primary); color: #fff;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 24px; z-index: 999; text-align: center;
+    }
+    .role-card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+      padding: 20px; width: 100%; max-width: 360px; margin-top: 16px;
+    }
+    .role-btn {
+      width: 100%; padding: 14px; border-radius: 10px; border: none;
+      font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; margin-bottom: 12px;
+    }
+    .btn-staff { background: var(--accent); color: #fff; }
+    .btn-owner { background: #f59e0b; color: #0f172a; }
+    .pin-box { display: none; margin-top: 10px; }
+    .pin-box input {
+      width: 100%; padding: 12px; border-radius: 8px; border: none;
+      text-align: center; font-size: 1.2rem; letter-spacing: 6px; margin-bottom: 8px;
+    }
+
+    /* Header */
+    header {
+      background: var(--primary); color: #fff; padding: 12px 16px;
+      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .role-badge {
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 99px; font-weight: 700;
+      background: #f59e0b; color: #0f172a; cursor: pointer;
+    }
+    .role-badge.staff { background: var(--accent); color: #fff; }
+    .live-dot {
+      display: inline-block; width: 8px; height: 8px; background: #22c55e;
+      border-radius: 50%; margin-right: 4px; animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px;
+      margin-bottom: 12px; border: 1px solid var(--border);
+    }
+    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Step Flow */
+    .step-label {
+      font-size: 0.85rem; font-weight: 700; color: var(--primary);
+      margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+    }
+    .step-num {
+      background: var(--accent); color: #fff; width: 20px; height: 20px;
+      border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem;
+    }
+    .locked-section {
+      opacity: 0.45; pointer-events: none; transition: opacity 0.2s;
+    }
+    .unlocked-section {
+      opacity: 1; pointer-events: auto;
+    }
+
+    /* Staff Selection Pills */
+    .staff-pick-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .staff-pick-btn {
+      padding: 10px 8px; border: 2px solid var(--border); border-radius: 10px;
+      background: #fff; font-family: inherit; text-align: left; cursor: pointer;
+    }
+    .staff-pick-btn.selected {
+      border-color: var(--accent); background: #e0f2fe;
+    }
+    .staff-pick-name { font-weight: 700; font-size: 0.9rem; display: block; }
+    .staff-pick-role { font-size: 0.72rem; color: #64748b; }
+
+    /* Zone & Multi-Service */
+    .zone-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .zone-btn {
+      padding: 10px; border: 2px solid var(--border); border-radius: 10px;
+      background: #fff; font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+    .zone-btn.active.vip { border-color: var(--vip); background: var(--vip-bg); color: var(--vip); }
+    .zone-btn.active.ground { border-color: var(--accent); background: #e0f2fe; color: var(--accent); }
+
+    .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .service-btn {
+      padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 8px;
+      background: #f8fafc; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .service-btn.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+    /* Inputs & Buttons */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    label { display: block; font-size: 0.8rem; color: #475569; margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 10px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-family: inherit; font-size: 0.95rem; background: #fff;
+    }
+
+    .pill-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pill-opt {
+      padding: 9px; border: 1.5px solid var(--border); border-radius: 8px;
+      text-align: center; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .pill-opt.selected.aba { background: var(--aba); color: #fff; border-color: var(--aba); }
+    .pill-opt.selected.cash { background: var(--cash); color: #fff; border-color: var(--cash); }
+    .pill-opt.selected.curr { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .btn-submit {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: var(--accent); color: #fff; font-family: inherit;
+      font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 6px;
+    }
+    .btn-submit.danger { background: var(--expense); }
+    .btn-print {
+      background: #334155; color: #fff; border: none; padding: 6px 10px;
+      border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* Period Tabs (Day / Month / Year) */
+    .period-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .period-btn {
+      padding: 8px; border: 1.5px solid var(--border); border-radius: 8px;
+      background: #fff; font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .period-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Logs & Tables */
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; gap: 8px;
+    }
+    .badge { padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
+    .badge.vip { background: var(--vip-bg); color: var(--vip); }
+    .badge.ground { background: #e0f2fe; color: var(--accent); }
+    .badge.aba { background: #e0f2fe; color: var(--aba); }
+    .badge.cash { background: #dcfce7; color: var(--cash); }
+
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .stat-label { font-size: 0.75rem; color: #64748b; }
+    .stat-val { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+
+    .report-table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 5px; text-align: center; white-space: nowrap; }
+    th { background: #f1f5f9; }
+
+    /* Nav */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; padding: 6px 0; z-index: 50;
+    }
+    .nav-btn {
+      flex: 1; background: none; border: none; font-family: inherit;
+      font-size: 0.72rem; color: #64748b; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); font-weight: 700; }
+    .owner-only { display: none; }
+
+    /* POS Thermal Print Styling */
+    #printArea { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block; position: absolute; left: 0; top: 0;
+        width: 58mm; font-family: 'Battambang', monospace; font-size: 11px; color: #000;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ROLE SCREEN -->
+<div id="roleScreen">
+  <h2>✂️ M9 Salon POS</h2>
+  <p style="color:#94a3b8; font-size:0.9rem; margin-top:4px;">សូមជ្រើសរើសមុខងារប្រើប្រាស់</p>
+  <div class="role-card">
+    <button class="role-btn btn-staff" onclick="enterStaffMode()">👨‍💼 ចូលជាបុគ្គលិក (បញ្ចូលទិន្នន័យ)</button>
+    <button class="role-btn btn-owner" onclick="showPinInput()">👑 ចូលជាម្ចាស់ហាង (តាមដាន & គ្រប់គ្រង)</button>
+    <div class="pin-box" id="pinBox">
+      <input type="password" id="ownerPin" maxlength="4" placeholder="PIN (1234)" inputmode="numeric" />
+      <button class="role-btn btn-owner" onclick="verifyOwner()">បញ្ជាក់លេខកូដ</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT RECEIPT AREA -->
+<div id="printArea"></div>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1 style="font-size:1rem;"><span class="live-dot"></span>M9 Salon POS</h1>
+      <input type="date" id="reportDate" style="background:transparent;border:none;color:#cbd5e1;font-size:0.8rem;padding:0;margin-top:2px;" />
+    </div>
+    <span id="roleBadge" class="role-badge staff" onclick="switchRole()">បុគ្គលិក (ប្តូរ)</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- TAB 1: SERVICE ENTRY (STEP 1: STAFF -> STEP 2: SERVICES) -->
+  <div id="tab-service" class="tab-content active">
+    <div class="card">
+      <div class="step-label"><span class="step-num">១</span> ជ្រើសរើសផ្នែក និង ឈ្មោះជាងជាមុន៖</div>
+      <div class="zone-toggle">
+        <button type="button" class="zone-btn active vip" onclick="setZone('VIP', this)">👑 I. VIP</button>
+        <button type="button" class="zone-btn ground" onclick="setZone('ខាងក្រោម', this)">💈 II. ខាងក្រោម</button>
+      </div>
+      <div class="staff-pick-grid" id="staffPickGrid"></div>
+
+      <!-- STEP 2: UNLOCKS AFTER STAFF SELECTED -->
+      <div id="serviceStep2" class="locked-section">
+        <div class="step-label"><span class="step-num">២</span> ជ្រើសរើសសេវាកម្ម (អាចរើសបានច្រើនមុខ)៖</div>
+        <div class="service-grid" id="serviceGrid"></div>
+
+        <div class="form-row">
+          <div>
+            <label>ទឹកប្រាក់សរុប ($ / ៛)</label>
+            <input type="number" id="srvAmount" placeholder="0" inputmode="decimal" />
+          </div>
+          <div>
+            <label>រូបិយប័ណ្ណ</label>
+            <div class="pill-group">
+              <div class="pill-opt selected curr" onclick="setPill('srvCurr', '$', this)">$</div>
+              <div class="pill-opt curr" onclick="setPill('srvCurr', '៛', this)">៛</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label>ការទូទាត់</label>
+          <div class="pill-group">
+            <div class="pill-opt selected aba" onclick="setPill('srvPay', 'ABA', this)">ABA</div>
+            <div class="pill-opt cash" onclick="setPill('srvPay', 'លុយក្រៅ', this)">លុយក្រៅ</div>
+          </div>
+        </div>
+
+        <button class="btn-submit" onclick="submitEntry('services')">✓ បញ្ជូនទិន្នន័យសេវាកម្ម</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>ប្រតិបត្តិការថ្ងៃនេះ</span><span id="srvCount">0</span></div>
+      <div id="serviceLog"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PRODUCT ENTRY -->
+  <div id="tab-product" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span>III. កត់ត្រាលក់ផលិតផល</span></div>
+      <div class="form-row">
+        <div>
+          <label>ឈ្មោះផលិតផល</label>
+          <input type="text" id="prodName" placeholder="ឈ្មោះផលិតផល..." />
+        </div>
+        <div>
+          <label>អ្នកលក់</label>
+          <select id="prodStaff"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>តម្លៃ</label>
+          <input type="number" id="prodAmount" placeholder="0" inputmode="decimal" />
+        </div>
+        <div>
+          <label>រូបិយប័ណ្ណ</label>
+          <div class="pill-group">
+            <div class="pill-opt selected curr" onclick="setPill('prodCurr', '$', this)">$</div>
+            <div class="pill-opt curr" onclick="setPill('prodCurr', '៛', this)">៛</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>ការទូទាត់</label>
+        <div class="pill-group">
+          <div class="pill-opt selected aba" onclick="setPill('prodPay', 'ABA', this)">ABA</div>
+          <div class="pill-opt cash" onclick="setPill('prodPay', 'លុយក្រៅ', this)">លុយក្រៅ</div>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="submitEntry('products')">✓ បញ្ជូនការលក់ផលិតផល</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: EXPENSE ENTRY -->
+  <div id="tab-expense" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span>IV. កត់ត្រាចំណាយ</span></div>
+      <div style="margin-bottom:10px;">
+        <label>ចំណាយសម្រាប់</label>
+        <input type="text" id="expDesc" placeholder="បរិយាយចំណាយ..." />
+      </div>
+      <div class="form-row">
+        <div>
+          <label>ចំនួនទឹកប្រាក់</label>
+          <input type="number" id="expAmount" placeholder="0" inputmode="decimal" />
+        </div>
+        <div>
+          <label>រូបិយប័ណ្ណ</label>
+          <div class="pill-group">
+            <div class="pill-opt selected curr" onclick="setPill('expCurr', '$', this)">$</div>
+            <div class="pill-opt curr" onclick="setPill('expCurr', '៛', this)">៛</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-submit danger" onclick="submitEntry('expenses')">✓ បញ្ជូនទិន្នន័យចំណាយ</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: OWNER REPORT (DAY / MONTH / YEAR) -->
+  <div id="tab-owner" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>📊 របាយការណ៍សរុប</span>
+        <button class="btn-print" onclick="printSummaryReport()">🖨️ Print របាយការណ៍</button>
+      </div>
+      <div class="period-tabs">
+        <button class="period-btn active" onclick="setReportPeriod('day', this)">ប្រចាំថ្ងៃ</button>
+        <button class="period-btn" onclick="setReportPeriod('month', this)">ប្រចាំខែ</button>
+        <button class="period-btn" onclick="setReportPeriod('year', this)">ប្រចាំឆ្នាំ</button>
+      </div>
+      <div id="periodLabel" style="font-size:0.8rem;color:#64748b;margin-bottom:8px;font-weight:700;"></div>
+      <div class="summary-grid" id="grandSummary"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>តារាងប្រចាំ (I. VIP & II. ខាងក្រោម)</span></div>
+      <div class="report-table-wrap" id="matrixTableWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📜 ប្រតិបត្តិការលម្អិត (ចុច 🖨️ ដើម្បី Print វិក្កយបត្រ)</span></div>
+      <div id="allLiveFeed"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: STAFF MANAGEMENT (OWNER ONLY) -->
+  <div id="tab-staff-mgr" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span>👥 បន្ថែមបុគ្គលិកថ្មី</span></div>
+      <div class="form-row">
+        <div>
+          <label>ឈ្មោះបុគ្គលិក / ជាង</label>
+          <input type="text" id="newStName" placeholder="ឧ. សុខា" />
+        </div>
+        <div>
+          <label>តួនាទី</label>
+          <input type="text" id="newStRole" placeholder="ឧ. ជាងកាត់សក់ / ក្រចក" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label>ប្រាក់ខែគោល</label>
+          <input type="number" id="newStSalary" placeholder="0" inputmode="decimal" />
+        </div>
+        <div>
+          <label>រូបិយប័ណ្ណប្រាក់ខែ</label>
+          <div class="pill-group">
+            <div class="pill-opt selected curr" onclick="setPill('stSalaryCurr', '$', this)">$</div>
+            <div class="pill-opt curr" onclick="setPill('stSalaryCurr', '៛', this)">៛</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="addStaffToCloud()">+ រក្សាទុកបុគ្គលិក</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📋 បញ្ជីបុគ្គលិក & ប្រាក់ខែ</span></div>
+      <div id="staffManagerList"></div>
+    </div>
+  </div>
+
+</div>
+
+<nav>
+  <button class="nav-btn active" onclick="switchTab('service', this)"><span>✂️</span><span>សេវាកម្ម</span></button>
+  <button class="nav-btn" onclick="switchTab('product', this)"><span>🧴</span><span>ផលិតផល</span></button>
+  <button class="nav-btn" onclick="switchTab('expense', this)"><span>💸</span><span>ចំណាយ</span></button>
+  <button class="nav-btn owner-only" id="navOwner" onclick="switchTab('owner', this)"><span>📊</span><span>របាយការណ៍</span></button>
+  <button class="nav-btn owner-only" id="navStaffMgr" onclick="switchTab('staff-mgr', this)"><span>👥</span><span>បុគ្គលិក</span></button>
+</nav>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, push, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    databaseURL: "https://mini-app-m9-default-rtdb.firebaseio.com"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const SERVICES = ['កក់', 'ត្រចៀក', 'ក្រចក', 'អ៊ុតត្រង់', 'កាត់សក់', 'លាបខ្មៅ', 'ម៉ាស្សាមុខ', 'ធ្វើសក់'];
+  const OWNER_PIN = "1234";
+
+  window.appState = {
+    role: 'staff',
+    zone: 'VIP',
+    selectedStaff: null,
+    selectedServices: [],
+    srvCurr: '$', srvPay: 'ABA',
+    prodCurr: '$', prodPay: 'ABA',
+    expCurr: '$',
+    stSalaryCurr: '$',
+    reportPeriod: 'day',
+    staffList: [],
+    allRecords: {}
+  };
+
+  const dateInput = document.getElementById('reportDate');
+  dateInput.value = new Date().toISOString().split('T')[0];
+
+  // Role Handling
+  window.enterStaffMode = () => {
+    window.appState.role = 'staff';
+    document.getElementById('roleScreen').style.display = 'none';
+    document.getElementById('roleBadge').innerText = '👨‍💼 បុគ្គលិក';
+    document.getElementById('roleBadge').className = 'role-badge staff';
+    document.querySelectorAll('.owner-only').forEach(el => el.style.display = 'none');
+    switchTab('service', document.querySelector('.nav-btn'));
+  };
+
+  window.showPinInput = () => { document.getElementById('pinBox').style.display = 'block'; };
+
+  window.verifyOwner = () => {
+    if (document.getElementById('ownerPin').value === OWNER_PIN) {
+      window.appState.role = 'owner';
+      document.getElementById('roleScreen').style.display = 'none';
+      document.getElementById('roleBadge').innerText = '👑 ម្ចាស់ហាង';
+      document.getElementById('roleBadge').className = 'role-badge';
+      document.querySelectorAll('.owner-only').forEach(el => el.style.display = 'flex');
+      switchTab('owner', document.getElementById('navOwner'));
+      renderUI();
+    } else {
+      alert('លេខកូដ PIN មិនត្រឹមត្រូវ!');
+    }
+  };
+
+  window.switchRole = () => {
+    document.getElementById('ownerPin').value = '';
+    document.getElementById('pinBox').style.display = 'none';
+    document.getElementById('roleScreen').style.display = 'flex';
+  };
+
+  window.switchTab = (tab, btn) => {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+    renderUI();
+  };
+
+  // Step 1: Select Zone & Staff -> Step 2: Unlock Services
+  window.setZone = (z, btn) => {
+    window.appState.zone = z;
+    document.querySelectorAll('.zone-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+
+  window.pickStaff = (name) => {
+    window.appState.selectedStaff = name;
+    document.getElementById('serviceStep2').className = 'unlocked-section';
+    renderStaffPicker();
+  };
+
+  window.toggleService = (s) => {
+    const idx = window.appState.selectedServices.indexOf(s);
+    if (idx > -1) window.appState.selectedServices.splice(idx, 1);
+    else window.appState.selectedServices.push(s);
+    renderServiceButtons();
+  };
+
+  window.setPill = (key, val, el) => {
+    window.appState[key] = val;
+    el.parentElement.querySelectorAll('.pill-opt').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+  };
+
+  window.setReportPeriod = (p, btn) => {
+    window.appState.reportPeriod = p;
+    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderUI();
+  };
+
+  // Staff Cloud CRUD
+  window.addStaffToCloud = () => {
+    const name = document.getElementById('newStName').value.trim();
+    const role = document.getElementById('newStRole').value.trim() || 'ជាងទូទៅ';
+    const salary = parseFloat(document.getElementById('newStSalary').value) || 0;
+    if (!name) return alert('សូមបញ្ចូលឈ្មោះបុគ្គលិក!');
+
+    push(ref(db, 'salon_staff'), {
+      name, role, salary, currency: window.appState.stSalaryCurr
+    }).then(() => {
+      document.getElementById('newStName').value = '';
+      document.getElementById('newStRole').value = '';
+      document.getElementById('newStSalary').value = '';
+      alert('✓ បានបន្ថែមបុគ្គលិករួចរាល់!');
+    });
+  };
+
+  window.deleteStaffFromCloud = (id) => {
+    if (!confirm('តើអ្នកពិតជាចង់លុបបុគ្គលិកនេះមែនទេ?')) return;
+    remove(ref(db, `salon_staff/${id}`));
+  };
+
+  // Listen to Staff & All Records
+  onValue(ref(db, 'salon_staff'), (snap) => {
+    const val = snap.val();
+    if (!val) {
+      window.appState.staffList = [
+        { id: 'def1', name: 'ជាងទី ១', role: 'ជាងកាត់សក់', salary: 0, currency: '$' },
+        { id: 'def2', name: 'ជាងទី ២', role: 'ជាងកាត់សក់', salary: 0, currency: '$' }
+      ];
+    } else {
+      window.appState.staffList = Object.entries(val).map(([id, v]) => ({ id, ...v }));
+    }
+    renderStaffPicker();
+    renderUI();
+  });
+
+  onValue(ref(db, 'salon_records'), (snap) => {
+    window.appState.allRecords = snap.val() || {};
+    renderUI();
+  });
+
+  // Submit Entry
+  window.submitEntry = (type) => {
+    const d = dateInput.value;
+    const timeStr = new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' });
+    let payload = { timestamp: timeStr, date: d };
+
+    if (type === 'services') {
+      if (!window.appState.selectedStaff) return alert('សូមជ្រើសរើសជាងជាមុនសិន!');
+      if (window.appState.selectedServices.length === 0) return alert('សូមជ្រើសរើសសេវាកម្មយ៉ាងតិច ១ មុខ!');
+      const amt = parseFloat(document.getElementById('srvAmount').value);
+      if (!amt || amt <= 0) return alert('សូមបញ្ចូលទឹកប្រាក់!');
+
+      payload = {
+        ...payload,
+        zone: window.appState.zone,
+        services: window.appState.selectedServices,
+        service: window.appState.selectedServices.join(' + '),
+        staff: window.appState.selectedStaff,
+        amount: amt,
+        curr: window.appState.srvCurr,
+        pay: window.appState.srvPay
+      };
+      document.getElementById('srvAmount').value = '';
+      window.appState.selectedServices = [];
+      renderServiceButtons();
+    } else if (type === 'products') {
+      const name = document.getElementById('prodName').value.trim();
+      const amt = parseFloat(document.getElementById('prodAmount').value);
+      if (!name || !amt || amt <= 0) return alert('សូមបញ្ចូលឈ្មោះផលិតផល និងតម្លៃ!');
+      payload = {
+        ...payload,
+        name,
+        staff: document.getElementById('prodStaff').value,
+        amount: amt,
+        curr: window.appState.prodCurr,
+        pay: window.appState.prodPay
+      };
+      document.getElementById('prodName').value = '';
+      document.getElementById('prodAmount').value = '';
+    } else if (type === 'expenses') {
+      const desc = document.getElementById('expDesc').value.trim();
+      const amt = parseFloat(document.getElementById('expAmount').value);
+      if (!desc || !amt || amt <= 0) return alert('សូមបញ្ចូលបរិយាយ និងទឹកប្រាក់!');
+      payload = { ...payload, desc, amount: amt, curr: window.appState.expCurr };
+      document.getElementById('expDesc').value = '';
+      document.getElementById('expAmount').value = '';
+    }
+
+    push(ref(db, `salon_records/${d}/${type}`), payload).then(() => {
+      if (confirm('✓ បានរក្សាទុកជោគជ័យ! តើអ្នកចង់ Print វិក្កយបត្រ POS ឥឡូវនេះទេ?')) {
+        printReceipt(type, payload);
+      }
+    });
+  };
+
+  window.deleteEntry = (dateKey, type, id) => {
+    if (window.appState.role !== 'owner') return;
+    if (!confirm('លុបទិន្នន័យនេះ?')) return;
+    remove(ref(db, `salon_records/${dateKey}/${type}/${id}`));
+  };
+
+  // POS Thermal Print Functions
+  window.printReceipt = (type, item) => {
+    const area = document.getElementById('printArea');
+    const title = type === 'services' ? `${item.zone} - ${item.service}` : (type === 'products' ? item.name : item.desc);
+    area.innerHTML = `
+      <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+        <strong style="font-size:14px;">M9 SALON</strong><br/>
+        <span>វិក្កយបត្រ / RECEIPT</span><br/>
+        <small>${item.date} ${item.timestamp || ''}</small>
+      </div>
+      <div style="margin-bottom:6px;">
+        <div><strong>បរិយាយ៖</strong> ${title}</div>
+        ${item.staff ? `<div><strong>ជាង៖</strong> ${item.staff}</div>` : ''}
+        ${item.pay ? `<div><strong>ទូទាត់៖</strong> ${item.pay}</div>` : ''}
+      </div>
+      <div style="border-top:1px dashed #000;padding-top:6px;font-size:13px;font-weight:bold;text-align:right;">
+        សរុប៖ ${fmt(item.amount, item.curr)}
+      </div>
+      <div style="text-align:center;margin-top:10px;font-size:10px;">សូមអរគុណ!</div>
+    `;
+    window.print();
+  };
+
+  window.printSummaryReport = () => {
+    const { label, abaUSD, abaKHR, cashUSD, cashKHR, expUSD, expKHR } = getAggregatedData();
+    const area = document.getElementById('printArea');
+    area.innerHTML = `
+      <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
+        <strong style="font-size:14px;">M9 SALON REPORT</strong><br/>
+        <span>${label}</span>
+      </div>
+      <div>ABA ($): $${abaUSD}</div>
+      <div>ABA (៛): ${abaKHR.toLocaleString()}៛</div>
+      <div>លុយក្រៅ ($): $${cashUSD}</div>
+      <div>លុយក្រៅ (៛): ${cashKHR.toLocaleString()}៛</div>
+      <div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;">
+        ចំណាយ ($): -$${expUSD}<br/>
+        ចំណាយ (៛): -${expKHR.toLocaleString()}៛
+      </div>
+      <div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:bold;">
+        សល់សុទ្ធ ($): $${cashUSD - expUSD}<br/>
+        សល់សុទ្ធ (៛): ${(cashKHR - expKHR).toLocaleString()}៛
+      </div>
+    `;
+    window.print();
+  };
+
+  function renderStaffPicker() {
+    document.getElementById('staffPickGrid').innerHTML = window.appState.staffList.map(st => `
+      <button type="button" class="staff-pick-btn ${window.appState.selectedStaff === st.name ? 'selected' : ''}" onclick="pickStaff('${st.name}')">
+        <span class="staff-pick-name">👤 ${st.name}</span>
+        <span class="staff-pick-role">${st.role || 'ជាង'}</span>
+      </button>
+    `).join('');
+
+    document.getElementById('prodStaff').innerHTML = window.appState.staffList.map(st => `<option value="${st.name}">${st.name}</option>`).join('');
+  }
+
+  function renderServiceButtons() {
+    document.getElementById('serviceGrid').innerHTML = SERVICES.map(s => {
+      const isSel = window.appState.selectedServices.includes(s);
+      return `<button type="button" class="service-btn ${isSel ? 'selected' : ''}" onclick="toggleService('${s}')">
+        <span>${s}</span><span>${isSel ? '✓' : ''}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function fmt(val, curr) {
+    return curr === '$' ? `$${val}` : `${val.toLocaleString()}៛`;
+  }
+
+  function getAggregatedData() {
+    const selDate = dateInput.value; // YYYY-MM-DD
+    const selMonth = selDate.slice(0, 7); // YYYY-MM
+    const selYear = selDate.slice(0, 4); // YYYY
+    const period = window.appState.reportPeriod;
+
+    let label = `ប្រចាំថ្ងៃទី ${selDate}`;
+    if (period === 'month') label = `ប្រចាំខែ ${selMonth}`;
+    if (period === 'year') label = `ប្រចាំឆ្នាំ ${selYear}`;
+
+    let services = [], products = [], expenses = [];
+    Object.entries(window.appState.allRecords).forEach(([dKey, dayObj]) => {
+      const match = (period === 'day' && dKey === selDate) ||
+                    (period === 'month' && dKey.startsWith(selMonth)) ||
+                    (period === 'year' && dKey.startsWith(selYear));
+      if (!match) return;
+      if (dayObj.services) Object.entries(dayObj.services).forEach(([id, v]) => services.push({ id, dateKey: dKey, ...v }));
+      if (dayObj.products) Object.entries(dayObj.products).forEach(([id, v]) => products.push({ id, dateKey: dKey, ...v }));
+      if (dayObj.expenses) Object.entries(dayObj.expenses).forEach(([id, v]) => expenses.push({ id, dateKey: dKey, ...v }));
+    });
+
+    let abaUSD = 0, abaKHR = 0, cashUSD = 0, cashKHR = 0, expUSD = 0, expKHR = 0;
+    [...services, ...products].forEach(x => {
+      if (x.pay === 'ABA') { x.curr === '$' ? abaUSD += x.amount : abaKHR += x.amount; }
+      else { x.curr === '$' ? cashUSD += x.amount : cashKHR += x.amount; }
+    });
+    expenses.forEach(x => { x.curr === '$' ? expUSD += x.amount : expKHR += x.amount; });
+
+    return { label, services: services.reverse(), products: products.reverse(), expenses: expenses.reverse(), abaUSD, abaKHR, cashUSD, cashKHR, expUSD, expKHR };
+  }
+
+  function renderUI() {
+    const selDate = dateInput.value;
+    const todayObj = window.appState.allRecords[selDate] || {};
+    const todaySrvs = todayObj.services ? Object.entries(todayObj.services).map(([id, v]) => ({ id, ...v })).reverse() : [];
+
+    // Staff Today Log
+    document.getElementById('srvCount').innerText = todaySrvs.length + ' ដង';
+    document.getElementById('serviceLog').innerHTML = todaySrvs.slice(0, 10).map(x => `
+      <div class="log-item">
+        <div><span class="badge ${x.zone==='VIP'?'vip':'ground'}">${x.zone}</span> <strong>${x.service}</strong> (${x.staff})</div>
+        <div>
+          <span class="badge ${x.pay==='ABA'?'aba':'cash'}">${x.pay}</span> <strong>${fmt(x.amount, x.curr)}</strong>
+          <button class="btn-print" style="margin-left:4px;padding:3px 6px;" onclick='printReceipt("services", ${JSON.stringify(x)})'>🖨️</button>
+        </div>
+      </div>
+    `).join('');
+
+    if (window.appState.role !== 'owner') return;
+
+    // Owner Report (Day / Month / Year)
+    const agg = getAggregatedData();
+    document.getElementById('periodLabel').innerText = `កំពុងបង្ហាញ៖ ${agg.label}`;
+    document.getElementById('grandSummary').innerHTML = `
+      <div class="stat-box"><div class="stat-label">ចំណូល ABA</div><div class="stat-val" style="color:var(--aba)">$${agg.abaUSD} | ${agg.abaKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">ចំណូល លុយក្រៅ</div><div class="stat-val" style="color:var(--cash)">$${agg.cashUSD} | ${agg.cashKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">ចំណាយ (IV)</div><div class="stat-val" style="color:var(--expense)">$${agg.expUSD} | ${agg.expKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">សល់សុទ្ធ (លុយក្រៅ)</div><div class="stat-val">$${agg.cashUSD - agg.expUSD} | ${(agg.cashKHR - agg.expKHR).toLocaleString()}៛</div></div>
+    `;
+
+    // Matrix Table (Supports multi-service entries)
+    let html = `<table><thead><tr><th>ផ្នែក</th><th>ទូទាត់</th>${SERVICES.map(s=>`<th>${s}</th>`).join('')}<th>សរុប</th></tr></thead><tbody>`;
+    ['VIP', 'ខាងក្រោម'].forEach(z => {
+      ['ABA', 'លុយក្រៅ'].forEach(p => {
+        let rU = 0, rK = 0;
+        const cols = SERVICES.map(s => {
+          const m = agg.services.filter(x => x.zone === z && x.pay === p && (x.services ? x.services.includes(s) : x.service === s));
+          const u = m.filter(i => i.curr === '$').reduce((a,b)=>a+b.amount,0);
+          const k = m.filter(i => i.curr === '៛').reduce((a,b)=>a+b.amount,0);
+          rU += u; rK += k;
+          return `<td>${u?'$'+u:''}${u&&k?'<br>':''}${k?k.toLocaleString()+'៛':(!u?'-':'')}</td>`;
+        }).join('');
+        html += `<tr><td><strong>${z}</strong></td><td>${p}</td>${cols}<td><strong>$${rU} / ${rK.toLocaleString()}៛</strong></td></tr>`;
+      });
+    });
+    document.getElementById('matrixTableWrap').innerHTML = html + `</tbody></table>`;
+
+    // All Feed with Print & Delete
+    const feed = [
+      ...agg.services.map(x => ({ ...x, _type: 'services', label: `[${x.zone}] ${x.service} (${x.staff})` })),
+      ...agg.products.map(x => ({ ...x, _type: 'products', label: `[ផលិតផល] ${x.name} (${x.staff})` })),
+      ...agg.expenses.map(x => ({ ...x, _type: 'expenses', label: `[ចំណាយ] ${x.desc}` }))
+    ];
+    document.getElementById('allLiveFeed').innerHTML = feed.map(x => `
+      <div class="log-item">
+        <div><strong>${x.label}</strong><br/><small style="color:#64748b">${x.dateKey} ${x.timestamp||''}</small></div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <strong>${x._type==='expenses'?'-':''}${fmt(x.amount, x.curr)}</strong>
+          <button class="btn-print" style="padding:3px 6px;" onclick='printReceipt("${x._type}", ${JSON.stringify(x)})'>🖨️</button>
+          <button onclick="deleteEntry('${x.dateKey}', '${x._type}', '${x.id}')" style="background:#fee2e2;color:#b91c1c;border:none;padding:3px 6px;border-radius:4px;cursor:pointer;">✕</button>
+        </div>
+      </div>
+    `).join('');
+
+    // Staff Manager List with Performance & Salary
+    document.getElementById('staffManagerList').innerHTML = window.appState.staffList.map(st => {
+      const items = [...agg.services, ...agg.products].filter(x => x.staff === st.name);
+      const u = items.filter(x => x.curr === '$').reduce((a,b)=>a+b.amount,0);
+      const k = items.filter(x => x.curr === '៛').reduce((a,b)=>a+b.amount,0);
+      return `
+        <div class="log-item">
+          <div>
+            <strong>👤 ${st.name}</strong> <span class="badge ground">${st.role}</span><br/>
+            <small style="color:#475569">ប្រាក់ខែ៖ <strong>${fmt(st.salary || 0, st.currency || '$')}</strong> | រកបាន (${agg.label})៖ <strong>$${u} / ${k.toLocaleString()}៛</strong></small>
+          </div>
+          ${!st.id.startsWith('def') ? `<button onclick="deleteStaffFromCloud('${st.id}')" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;">លុប</button>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  dateInput.addEventListener('change', renderUI);
+  renderServiceButtons();
+  renderStaffPicker();
+</script>
+</body>
+</html>
