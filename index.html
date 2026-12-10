@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M9 Barber Shop - POS v3.0</title>
+  <title>M9 Barber Shop - POS v3.1</title>
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -109,7 +109,7 @@
     /* Inputs & Buttons */
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     label { display: block; font-size: 0.8rem; color: #475569; margin-bottom: 4px; font-weight: 600; }
-    input, select {
+    input[type="text"], input[type="number"], input[type="password"], input[type="date"], select {
       width: 100%; padding: 10px; border: 1.5px solid var(--border);
       border-radius: 8px; font-family: inherit; font-size: 0.95rem; background: #fff;
     }
@@ -147,8 +147,19 @@
       background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
       padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 10px; display: none;
     }
+    .tip-paid-box {
+      background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 8px;
+      padding: 10px; margin-bottom: 10px; display: none;
+    }
+    .tip-paid-label {
+      display: flex; align-items: center; gap: 8px; cursor: pointer;
+      font-size: 0.84rem; font-weight: 700; color: #92400e; margin: 0;
+    }
+    .tip-paid-label input[type="checkbox"] {
+      width: 18px; height: 18px; accent-color: #d97706; cursor: pointer;
+    }
     .checkout-summary {
-      background: #f1f5f9; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.88rem;
+      background: #f1f5f9; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.86rem;
     }
     .checkout-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
 
@@ -202,7 +213,7 @@
   </div>
 </div>
 
-<!-- CHECKOUT MODAL (ផ្ទាំងទូទាត់ប្រាក់ + លុយធីប + ព័ត៌មានភ្ញៀវ) -->
+<!-- CHECKOUT MODAL -->
 <div class="modal-backdrop" id="checkoutModal">
   <div class="modal-box">
     <div class="card-title">
@@ -220,7 +231,7 @@
 
     <!-- Payment Method -->
     <div style="margin-bottom:10px;">
-      <label>វិធីទូទាត់</label>
+      <label>វិធីទូទាត់ថ្លៃសេវា</label>
       <div class="pill-group">
         <div class="pill-opt selected aba" onclick="setCheckoutPay('ABA', this)">ABA</div>
         <div class="pill-opt cash" onclick="setCheckoutPay('លុយក្រៅ', this)">លុយក្រៅ</div>
@@ -240,6 +251,17 @@
           <div class="pill-opt selected curr" onclick="setCheckoutCurr('$', this)">$</div>
           <div class="pill-opt curr" onclick="setCheckoutCurr('៛', this)">៛</div>
         </div>
+      </div>
+    </div>
+
+    <!-- Tip Cash Drawer Deduction Checkbox -->
+    <div class="tip-paid-box" id="tipPaidBox">
+      <label class="tip-paid-label">
+        <input type="checkbox" id="tipPaidOutCheck" checked onchange="updateCheckoutCalc()" />
+        <span>✓ ជាងដកលុយធីបពីប្រអប់លុយហាងរួចហើយ (កាត់ពី Cash Drawer ភ្លាមៗ)</span>
+      </label>
+      <div style="font-size:0.74rem;color:#78350f;margin-top:4px;padding-left:26px;">
+        *ដោះធីកចេញ ប្រសិនបើជាងទុកលុយធីបនេះបើកសរុបនៅចុងខែ។
       </div>
     </div>
 
@@ -281,7 +303,7 @@
 
 <div class="container">
 
-  <!-- TAB 1: SERVICE ENTRY (1. DROPDOWN STAFF -> 2. AUTO-PRICED SERVICES -> 3. CHECKOUT) -->
+  <!-- TAB 1: SERVICE ENTRY -->
   <div id="tab-service" class="tab-content active">
     <div class="card">
       <div class="step-label"><span class="step-num">១</span> ជ្រើសរើសផ្នែក និង ឈ្មោះជាង (Dropdown)៖</div>
@@ -393,11 +415,11 @@
     </div>
   </div>
 
-  <!-- TAB 5: OWNER REPORT (INCLUDES 30% COMMISSION & TIPS) -->
+  <!-- TAB 5: OWNER REPORT -->
   <div id="tab-owner" class="tab-content">
     <div class="card">
       <div class="card-title">
-        <span>📊 របាយការណ៍សរុប (រួមទាំង ៣០%)</span>
+        <span>📊 របាយការណ៍សរុប & សាច់ប្រាក់ក្នុងប្រអប់</span>
         <button class="btn-print" onclick="printSummaryReport()">🖨️ Print របាយការណ៍</button>
       </div>
       <div class="period-tabs">
@@ -518,7 +540,6 @@
   const dateInput = document.getElementById('reportDate');
   dateInput.value = new Date().toISOString().split('T')[0];
 
-  // Role Switching
   window.enterStaffMode = () => {
     window.appState.role = 'staff';
     document.getElementById('roleScreen').style.display = 'none';
@@ -558,7 +579,6 @@
     renderUI();
   };
 
-  // Staff Dropdown & Zone Selection
   window.setZone = (z, btn) => {
     window.appState.zone = z;
     document.querySelectorAll('.zone-btn').forEach(b => b.classList.remove('active'));
@@ -598,12 +618,13 @@
     document.getElementById('previewComm').innerText = `$${comm}`;
   };
 
-  // Checkout Modal Logic (Payment + Tip + Customer Loyalty)
+  // Checkout Modal Logic
   window.openCheckoutModal = () => {
     if (!window.appState.selectedStaff) return alert('សូមជ្រើសរើសឈ្មោះជាងជាមុនសិន!');
     if (window.appState.selectedServices.length === 0) return alert('សូមជ្រើសរើសសេវាកម្មយ៉ាងតិច ១ មុខ!');
     document.getElementById('custSearchInput').value = '';
     document.getElementById('tipAmount').value = '0';
+    document.getElementById('tipPaidOutCheck').checked = true;
     document.getElementById('loyaltyAlert').style.display = 'none';
     updateCheckoutCalc();
     document.getElementById('checkoutModal').style.display = 'flex';
@@ -656,13 +677,17 @@
     const staffComm = +(baseAmt * 0.30).toFixed(2);
     const shopNet = +(baseAmt - staffComm).toFixed(2);
 
+    const tipBox = document.getElementById('tipPaidBox');
+    tipBox.style.display = tipAmt > 0 ? 'block' : 'none';
+    const tipPaidOut = tipAmt > 0 && document.getElementById('tipPaidOutCheck').checked;
+
     document.getElementById('checkoutSummaryBox').innerHTML = `
       <div class="checkout-line"><span>ជាង៖</span><strong>${window.appState.selectedStaff} (${window.appState.zone})</strong></div>
       <div class="checkout-line"><span>សេវាកម្ម៖</span><strong>${window.appState.selectedServices.join(' + ')}</strong></div>
-      <div class="checkout-line"><span>ថ្លៃសេវា៖</span><strong>${isFree ? 'FREE ($0)' : fmt(baseAmt, curr)}</strong></div>
-      <div class="checkout-line"><span>លុយធីបជូនជាង (Tip)៖</span><strong>${fmt(tipAmt, curr)}</strong></div>
+      <div class="checkout-line"><span>ថ្លៃសេវា (${window.appState.checkoutPay})៖</span><strong>${isFree ? 'FREE ($0)' : fmt(baseAmt, curr)}</strong></div>
+      <div class="checkout-line"><span>លុយធីប (Tip)៖</span><strong>${fmt(tipAmt, curr)} ${tipAmt > 0 ? (tipPaidOut ? '(ដកលុយក្រៅរួច)' : '(ទុកបើកចុងខែ)') : ''}</strong></div>
       <hr style="border:none;border-top:1px dashed #cbd5e1;margin:6px 0;"/>
-      <div class="checkout-line" style="color:#0284c7;"><span>ចំណែកជាង (៣០% + Tip)៖</span><strong>${fmt(staffComm + tipAmt, curr)}</strong></div>
+      <div class="checkout-line" style="color:#0284c7;"><span>ចំណែកជាង ៣០% (រង់ចាំបើក)៖</span><strong>${fmt(staffComm + (tipPaidOut ? 0 : tipAmt), curr)}</strong></div>
       <div class="checkout-line" style="color:#15803d;"><span>ចំណូលហាងសុទ្ធ (៧០%)៖</span><strong>${fmt(shopNet, curr)}</strong></div>
     `;
   };
@@ -673,6 +698,7 @@
     const isFree = window.appState.checkoutPay === 'FREE';
     const baseAmt = isFree ? 0 : (parseFloat(document.getElementById('srvAmount').value) || 0);
     const tipAmt = parseFloat(document.getElementById('tipAmount').value) || 0;
+    const tipPaidOut = tipAmt > 0 && document.getElementById('tipPaidOutCheck').checked;
     const curr = window.appState.checkoutCurr;
     const staffComm = +(baseAmt * 0.30).toFixed(2);
     const custRaw = document.getElementById('custSearchInput').value.trim();
@@ -687,12 +713,12 @@
       amount: baseAmt,
       commission30: staffComm,
       tip: tipAmt,
+      tipPaidOut: tipPaidOut,
       curr: curr,
       pay: window.appState.checkoutPay,
       customer: custRaw || 'ភ្ញៀវទូទៅ'
     };
 
-    // Update Customer Visit Count in Cloud
     if (custRaw) {
       const cleanKey = custRaw.replace(/[.#$\[\]\/]/g, '_').toLowerCase();
       const existing = window.appState.customers[cleanKey] || { key: cleanKey, label: custRaw, visits: 0, freeUsed: 0 };
@@ -717,7 +743,6 @@
     });
   };
 
-  // Product & Expense Submission
   window.setPill = (key, val, el) => {
     window.appState[key] = val;
     el.parentElement.querySelectorAll('.pill-opt').forEach(p => p.classList.remove('selected'));
@@ -756,7 +781,6 @@
     remove(ref(db, `salon_records/${dateKey}/${type}/${id}`));
   };
 
-  // Admin Service Price Settings
   window.saveServicePrices = () => {
     const updated = {};
     SERVICES.forEach(s => {
@@ -784,7 +808,6 @@
     }).join('');
   }
 
-  // Staff Cloud CRUD
   window.addStaffToCloud = () => {
     const name = document.getElementById('newStName').value.trim();
     const role = document.getElementById('newStRole').value.trim() || 'ជាងកាត់សក់';
@@ -804,7 +827,6 @@
     remove(ref(db, `salon_staff/${id}`));
   };
 
-  // Firebase Listeners
   onValue(ref(db, 'salon_prices'), (snap) => {
     if (snap.val()) window.appState.servicePrices = snap.val();
     renderServiceButtons();
@@ -832,7 +854,6 @@
     renderUI();
   });
 
-  // POS Print
   window.printReceipt = (type, item) => {
     const area = document.getElementById('printArea');
     const title = type === 'services' ? `${item.zone} - ${item.service}` : (type === 'products' ? item.name : item.desc);
@@ -859,18 +880,20 @@
 
   window.printSummaryReport = () => {
     const agg = getAggregatedData();
+    const drawerCashUSD = +(agg.cashUSD - agg.expUSD - agg.tipPaidUSD).toFixed(2);
     const area = document.getElementById('printArea');
     area.innerHTML = `
       <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
         <strong style="font-size:14px;">M9 BARBER SHOP</strong><br/>
         <span>${agg.label}</span>
       </div>
-      <div>ABA ($): $${agg.abaUSD} | ${agg.abaKHR.toLocaleString()}៛</div>
-      <div>លុយក្រៅ ($): $${agg.cashUSD} | ${agg.cashKHR.toLocaleString()}៛</div>
-      <div>កាត់ ៣០% ជាង: -$${agg.commUSD} | -${agg.commKHR.toLocaleString()}៛</div>
-      <div>ចំណាយ: -$${agg.expUSD} | -${agg.expKHR.toLocaleString()}៛</div>
+      <div>ABA សរុប ($): $${agg.abaTotalUSD}</div>
+      <div>លុយក្រៅ ($): $${agg.cashUSD}</div>
+      <div>ដកធីបជូនជាង: -$${agg.tipPaidUSD}</div>
+      <div>ចំណាយ: -$${agg.expUSD}</div>
       <div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:bold;">
-        សល់ហាងសុទ្ធ ($): $${+(agg.abaUSD + agg.cashUSD - agg.commUSD - agg.expUSD).toFixed(2)}
+        សល់ក្នុងប្រអប់ ($): $${drawerCashUSD}<br/>
+        កាត់ ៣០% ជាង: $${agg.commUSD}
       </div>
     `;
     window.print();
@@ -950,18 +973,34 @@
       if (dayObj.expenses) Object.entries(dayObj.expenses).forEach(([id, v]) => expenses.push({ id, dateKey: dKey, ...v }));
     });
 
-    let abaUSD = 0, abaKHR = 0, cashUSD = 0, cashKHR = 0, expUSD = 0, expKHR = 0, commUSD = 0, commKHR = 0, tipUSD = 0, tipKHR = 0;
+    let abaSrvUSD = 0, abaSrvKHR = 0, abaTotalUSD = 0, abaTotalKHR = 0;
+    let cashUSD = 0, cashKHR = 0, expUSD = 0, expKHR = 0;
+    let commUSD = 0, commKHR = 0, tipPaidUSD = 0, tipPaidKHR = 0, tipUnpaidUSD = 0, tipUnpaidKHR = 0;
 
     services.forEach(x => {
       const c30 = x.commission30 !== undefined ? x.commission30 : +(x.amount * 0.30).toFixed(2);
       const tp = x.tip || 0;
-      if (x.curr === '$') { commUSD += c30; tipUSD += tp; } else { commKHR += c30; tipKHR += tp; }
-      if (x.pay === 'ABA') { x.curr === '$' ? abaUSD += x.amount : abaKHR += x.amount; }
-      else if (x.pay === 'លុយក្រៅ') { x.curr === '$' ? cashUSD += x.amount : cashKHR += x.amount; }
+      const isPaidOut = x.tipPaidOut !== undefined ? x.tipPaidOut : true;
+
+      if (x.curr === '$') {
+        commUSD += c30;
+        if (isPaidOut) tipPaidUSD += tp; else tipUnpaidUSD += tp;
+      } else {
+        commKHR += c30;
+        if (isPaidOut) tipPaidKHR += tp; else tipUnpaidKHR += tp;
+      }
+
+      if (x.pay === 'ABA') {
+        if (x.curr === '$') { abaSrvUSD += x.amount; abaTotalUSD += (x.amount + tp); }
+        else { abaSrvKHR += x.amount; abaTotalKHR += (x.amount + tp); }
+      } else if (x.pay === 'លុយក្រៅ') {
+        if (x.curr === '$') { cashUSD += (x.amount + tp); }
+        else { cashKHR += (x.amount + tp); }
+      }
     });
 
     products.forEach(x => {
-      if (x.pay === 'ABA') { x.curr === '$' ? abaUSD += x.amount : abaKHR += x.amount; }
+      if (x.pay === 'ABA') { x.curr === '$' ? (abaSrvUSD += x.amount, abaTotalUSD += x.amount) : (abaSrvKHR += x.amount, abaTotalKHR += x.amount); }
       else { x.curr === '$' ? cashUSD += x.amount : cashKHR += x.amount; }
     });
 
@@ -969,8 +1008,13 @@
 
     return {
       label, services: services.reverse(), products: products.reverse(), expenses: expenses.reverse(),
-      abaUSD: +abaUSD.toFixed(2), abaKHR, cashUSD: +cashUSD.toFixed(2), cashKHR,
-      expUSD: +expUSD.toFixed(2), expKHR, commUSD: +commUSD.toFixed(2), commKHR, tipUSD: +tipUSD.toFixed(2), tipKHR
+      abaSrvUSD: +abaSrvUSD.toFixed(2), abaSrvKHR,
+      abaTotalUSD: +abaTotalUSD.toFixed(2), abaTotalKHR,
+      cashUSD: +cashUSD.toFixed(2), cashKHR,
+      expUSD: +expUSD.toFixed(2), expKHR,
+      commUSD: +commUSD.toFixed(2), commKHR,
+      tipPaidUSD: +tipPaidUSD.toFixed(2), tipPaidKHR,
+      tipUnpaidUSD: +tipUnpaidUSD.toFixed(2), tipUnpaidKHR
     };
   }
 
@@ -982,12 +1026,13 @@
     document.getElementById('srvCount').innerText = todaySrvs.length + ' ដង';
     document.getElementById('serviceLog').innerHTML = todaySrvs.slice(0, 12).map(x => {
       const c30 = x.commission30 !== undefined ? x.commission30 : +(x.amount * 0.30).toFixed(2);
+      const tipNote = x.tip ? `| Tip: ${fmt(x.tip, x.curr)} (${x.tipPaidOut !== false ? 'ដករួច' : 'ទុកបើក'})` : '';
       return `
         <div class="log-item">
           <div>
             <span class="badge ${x.zone==='VIP'?'vip':'ground'}">${x.zone}</span>
             <strong>${x.service}</strong> (${x.staff})<br/>
-            <small style="color:#64748b;">ភ្ញៀវ៖ ${x.customer || 'ទូទៅ'} | ៣០%ជាង៖ ${fmt(c30, x.curr)} ${x.tip ? `| Tip: ${fmt(x.tip, x.curr)}` : ''}</small>
+            <small style="color:#64748b;">ភ្ញៀវ៖ ${x.customer || 'ទូទៅ'} | ៣០%ជាង៖ ${fmt(c30, x.curr)} ${tipNote}</small>
           </div>
           <div>
             <span class="badge ${x.pay==='ABA'?'aba':(x.pay==='FREE'?'free':'cash')}">${x.pay}</span>
@@ -1001,33 +1046,37 @@
     if (window.appState.role !== 'owner') return;
 
     const agg = getAggregatedData();
-    const netShopUSD = +(agg.abaUSD + agg.cashUSD - agg.commUSD - agg.expUSD).toFixed(2);
-    const netShopKHR = agg.abaKHR + agg.cashKHR - agg.commKHR - agg.expKHR;
+    const drawerCashUSD = +(agg.cashUSD - agg.expUSD - agg.tipPaidUSD).toFixed(2);
+    const drawerCashKHR = agg.cashKHR - agg.expKHR - agg.tipPaidKHR;
+    const netShopUSD = +(agg.abaSrvUSD + agg.cashUSD - agg.tipPaidUSD - agg.commUSD - agg.expUSD).toFixed(2);
+    const netShopKHR = agg.abaSrvKHR + agg.cashKHR - agg.tipPaidKHR - agg.commKHR - agg.expKHR;
 
     document.getElementById('periodLabel').innerText = `កំពុងបង្ហាញ៖ ${agg.label}`;
     document.getElementById('grandSummary').innerHTML = `
-      <div class="stat-box"><div class="stat-label">ចំណូល ABA</div><div class="stat-val" style="color:var(--aba)">$${agg.abaUSD} | ${agg.abaKHR.toLocaleString()}៛</div></div>
-      <div class="stat-box"><div class="stat-label">ចំណូល លុយក្រៅ</div><div class="stat-val" style="color:var(--cash)">$${agg.cashUSD} | ${agg.cashKHR.toLocaleString()}៛</div></div>
-      <div class="stat-box"><div class="stat-label">កាត់ ៣០% ជូនជាងសរុប</div><div class="stat-val" style="color:#0284c7">$${agg.commUSD} | ${agg.commKHR.toLocaleString()}៛</div></div>
-      <div class="stat-box"><div class="stat-label">លុយធីបជាងសរុប (Tip)</div><div class="stat-val" style="color:#7c3aed">$${agg.tipUSD} | ${agg.tipKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">លុយចូល ABA សរុប (រួមទាំង Tip)</div><div class="stat-val" style="color:var(--aba)">$${agg.abaTotalUSD} | ${agg.abaTotalKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box" style="background:#f0fdf4;border-color:#86efac;"><div class="stat-label" style="color:#15803d;">សាច់ប្រាក់សល់ក្នុងប្រអប់ (Cash Drawer)</div><div class="stat-val" style="color:#15803d">$${drawerCashUSD} | ${drawerCashKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">លុយធីបជាងដកពីប្រអប់រួច (Tip Paid)</div><div class="stat-val" style="color:#d97706">-$${agg.tipPaidUSD} | -${agg.tipPaidKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">កាត់ ៣០% + Tip មិនទាន់ដក (ត្រូវបើក)</div><div class="stat-val" style="color:#0284c7">$${+(agg.commUSD + agg.tipUnpaidUSD).toFixed(2)} | ${(agg.commKHR + agg.tipUnpaidKHR).toLocaleString()}៛</div></div>
       <div class="stat-box"><div class="stat-label">ចំណាយហាង (IV)</div><div class="stat-val" style="color:var(--expense)">-$${agg.expUSD} | -${agg.expKHR.toLocaleString()}៛</div></div>
-      <div class="stat-box" style="background:#dcfce7;border-color:#22c55e;"><div class="stat-label" style="color:#15803d;">ចំណូលហាងសុទ្ធ (៧០% - ចំណាយ)</div><div class="stat-val" style="color:#15803d;">$${netShopUSD} | ${netShopKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box" style="background:#dcfce7;border-color:#22c55e;"><div class="stat-label" style="color:#15803d;">ប្រាក់ចំណេញហាងសុទ្ធ (៧០% - ចំណាយ)</div><div class="stat-val" style="color:#15803d;">$${netShopUSD} | ${netShopKHR.toLocaleString()}៛</div></div>
     `;
 
     // Staff 30% Commission + Tip Breakdown Table
-    let stTable = `<table><thead><tr><th>ឈ្មោះជាង</th><th>ចំនួនដង</th><th>ចំណូលសេវាសរុប</th><th>ចំណែកជាង (៣០%)</th><th>លុយធីប (Tip)</th><th>សរុបជាងទទួលបាន</th></tr></thead><tbody>`;
+    let stTable = `<table><thead><tr><th>ឈ្មោះជាង</th><th>ដង</th><th>សេវាសរុប</th><th>ចំណែក ៣០%</th><th>Tip ដករួច</th><th>Tip មិនទាន់ដក</th><th>សល់ត្រូវបើក</th></tr></thead><tbody>`;
     window.appState.staffList.forEach(st => {
-      const mySrvs = agg.services.filter(x => x.staff === st.name);
-      const totU = mySrvs.filter(x => x.curr === '$').reduce((a, b) => a + b.amount, 0);
-      const c30U = mySrvs.filter(x => x.curr === '$').reduce((a, b) => a + (b.commission30 !== undefined ? b.commission30 : b.amount * 0.3), 0);
-      const tipU = mySrvs.filter(x => x.curr === '$').reduce((a, b) => a + (b.tip || 0), 0);
+      const mySrvs = agg.services.filter(x => x.staff === st.name && x.curr === '$');
+      const totU = mySrvs.reduce((a, b) => a + b.amount, 0);
+      const c30U = mySrvs.reduce((a, b) => a + (b.commission30 !== undefined ? b.commission30 : b.amount * 0.3), 0);
+      const tipPaid = mySrvs.filter(b => b.tipPaidOut !== false).reduce((a, b) => a + (b.tip || 0), 0);
+      const tipUnpaid = mySrvs.filter(b => b.tipPaidOut === false).reduce((a, b) => a + (b.tip || 0), 0);
       stTable += `<tr>
         <td><strong>${st.name}</strong></td>
         <td>${mySrvs.length}</td>
         <td>$${+totU.toFixed(2)}</td>
         <td style="color:#0284c7;font-weight:700;">$${+c30U.toFixed(2)}</td>
-        <td style="color:#7c3aed;">$${+tipU.toFixed(2)}</td>
-        <td style="background:#e0f2fe;font-weight:700;">$${+(c30U + tipU).toFixed(2)}</td>
+        <td style="color:#d97706;">$${+tipPaid.toFixed(2)}</td>
+        <td style="color:#7c3aed;">$${+tipUnpaid.toFixed(2)}</td>
+        <td style="background:#e0f2fe;font-weight:700;">$${+(c30U + tipUnpaid).toFixed(2)}</td>
       </tr>`;
     });
     document.getElementById('staffCommissionTable').innerHTML = stTable + `</tbody></table>`;
@@ -1053,7 +1102,8 @@
     const feed = [
       ...agg.services.map(x => {
         const c30 = x.commission30 !== undefined ? x.commission30 : +(x.amount * 0.30).toFixed(2);
-        return { ...x, _type: 'services', label: `[${x.zone}] ${x.service} (${x.staff}) — ភ្ញៀវ: ${x.customer || 'ទូទៅ'} | 30%: ${fmt(c30, x.curr)} | Tip: ${fmt(x.tip||0, x.curr)}` };
+        const tpTxt = x.tip ? ` | Tip: ${fmt(x.tip, x.curr)} (${x.tipPaidOut !== false ? 'ដករួច' : 'ទុកបើក'})` : '';
+        return { ...x, _type: 'services', label: `[${x.zone}] ${x.service} (${x.staff}) — ភ្ញៀវ: ${x.customer || 'ទូទៅ'} | 30%: ${fmt(c30, x.curr)}${tpTxt}` };
       }),
       ...agg.products.map(x => ({ ...x, _type: 'products', label: `[ផលិតផល] ${x.name} (${x.staff})` })),
       ...agg.expenses.map(x => ({ ...x, _type: 'expenses', label: `[ចំណាយ] ${x.desc}` }))
@@ -1071,14 +1121,14 @@
 
     // Staff Manager List
     document.getElementById('staffManagerList').innerHTML = window.appState.staffList.map(st => {
-      const mySrvs = agg.services.filter(x => x.staff === st.name);
-      const c30U = mySrvs.filter(x => x.curr === '$').reduce((a, b) => a + (b.commission30 !== undefined ? b.commission30 : b.amount * 0.3), 0);
-      const tipU = mySrvs.filter(x => x.curr === '$').reduce((a, b) => a + (b.tip || 0), 0);
+      const mySrvs = agg.services.filter(x => x.staff === st.name && x.curr === '$');
+      const c30U = mySrvs.reduce((a, b) => a + (b.commission30 !== undefined ? b.commission30 : b.amount * 0.3), 0);
+      const tipUnpaid = mySrvs.filter(b => b.tipPaidOut === false).reduce((a, b) => a + (b.tip || 0), 0);
       return `
         <div class="log-item">
           <div>
             <strong>👤 ${st.name}</strong> <span class="badge ground">${st.role}</span><br/>
-            <small style="color:#475569">ប្រាក់ខែគោល៖ <strong>${fmt(st.salary || 0, st.currency || '$')}</strong> | ៣០% + Tip (${agg.label})៖ <strong>$${+(c30U + tipU).toFixed(2)}</strong></small>
+            <small style="color:#475569">ប្រាក់ខែគោល៖ <strong>${fmt(st.salary || 0, st.currency || '$')}</strong> | សល់ត្រូវបើក (៣០% + Tip មិនទាន់ដក)៖ <strong>$${+(c30U + tipUnpaid).toFixed(2)}</strong></small>
           </div>
           ${!st.id.startsWith('def') ? `<button onclick="deleteStaffFromCloud('${st.id}')" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;">លុប</button>` : ''}
         </div>
