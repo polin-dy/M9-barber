@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M9 Barber Shop - POS & Management</title>
+  <title>M9 Barber Shop - POS v3.0</title>
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -43,130 +43,68 @@
       text-align: center; font-size: 1.2rem; letter-spacing: 6px; margin-bottom: 8px;
     }
 
-    /* 1. NEW HEADER WITH BACKGROUND IMAGE */
+    /* Header with Background */
     header {
       position: relative;
       background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.92)),
                         url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1200&q=80');
-      background-size: cover;
-      background-position: center;
-      color: #fff;
-      padding: 18px 16px 14px 16px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      background-size: cover; background-position: center; color: #fff;
+      padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
-    .header-top {
-      max-width: 680px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .shop-title {
-      font-size: 1.35rem; font-weight: 800; letter-spacing: 0.5px;
-      color: #fbbf24; text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-      display: flex; align-items: center; gap: 8px;
-    }
-    .shop-sub { font-size: 0.78rem; color: #e2e8f0; margin-top: 2px; }
-    .role-badge {
-      font-size: 0.78rem; padding: 6px 12px; border-radius: 99px; font-weight: 700;
-      background: #f59e0b; color: #0f172a; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-    }
+    .header-top { max-width: 720px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .shop-title { font-size: 1.3rem; font-weight: 800; color: #fbbf24; text-shadow: 0 2px 4px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 8px; }
+    .shop-sub { font-size: 0.78rem; color: #e2e8f0; margin-top: 3px; }
+    .role-badge { font-size: 0.78rem; padding: 6px 12px; border-radius: 99px; font-weight: 700; background: #f59e0b; color: #0f172a; cursor: pointer; }
     .role-badge.staff { background: var(--accent); color: #fff; }
-    .live-dot {
-      display: inline-block; width: 9px; height: 9px; background: #22c55e;
-      border-radius: 50%; animation: pulse 1.5s infinite;
-    }
+    .live-dot { display: inline-block; width: 9px; height: 9px; background: #22c55e; border-radius: 50%; animation: pulse 1.5s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    /* 2. TOP NAVIGATION BAR (MOVED FROM BOTTOM TO TOP) */
-    .top-nav-wrap {
-      background: #1e293b;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      border-bottom: 2px solid #334155;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
-    nav {
-      max-width: 680px;
-      margin: 0 auto;
-      display: flex;
-      overflow-x: auto;
-      padding: 6px 8px;
-      gap: 6px;
-    }
+    /* Top Navigation */
+    .top-nav-wrap { background: #1e293b; position: sticky; top: 0; z-index: 50; border-bottom: 2px solid #334155; }
+    nav { max-width: 720px; margin: 0 auto; display: flex; overflow-x: auto; padding: 6px 8px; gap: 6px; }
     nav::-webkit-scrollbar { display: none; }
     .nav-btn {
-      flex: 1;
-      min-width: fit-content;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
+      flex: 1; min-width: fit-content; background: rgba(255,255,255,0.06); border: 1px solid transparent;
+      border-radius: 8px; padding: 8px 10px; font-family: inherit; font-size: 0.82rem; color: #cbd5e1;
+      display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; white-space: nowrap;
     }
-    .nav-btn.active {
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      border-color: #38bdf8;
-    }
+    .nav-btn.active { background: var(--accent); color: #fff; font-weight: 700; border-color: #38bdf8; }
     .owner-only { display: none; }
 
-    .container { max-width: 680px; margin: 0 auto; padding: 14px 12px; }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px 12px; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
-    .card {
-      background: var(--card); border-radius: 12px; padding: 14px;
-      margin-bottom: 12px; border: 1px solid var(--border);
-    }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
     .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
     /* Step Flow */
-    .step-label {
-      font-size: 0.85rem; font-weight: 700; color: var(--primary);
-      margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
-    }
-    .step-num {
-      background: var(--accent); color: #fff; width: 20px; height: 20px;
-      border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem;
-    }
+    .step-label { font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .step-num { background: var(--accent); color: #fff; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; }
     .locked-section { opacity: 0.45; pointer-events: none; transition: opacity 0.2s; }
     .unlocked-section { opacity: 1; pointer-events: auto; }
 
-    /* Staff Selection Pills */
-    .staff-pick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-    .staff-pick-btn {
-      padding: 10px 8px; border: 2px solid var(--border); border-radius: 10px;
-      background: #fff; font-family: inherit; text-align: left; cursor: pointer;
-    }
-    .staff-pick-btn.selected { border-color: var(--accent); background: #e0f2fe; }
-    .staff-pick-name { font-weight: 700; font-size: 0.9rem; display: block; }
-    .staff-pick-role { font-size: 0.72rem; color: #64748b; }
-
     /* Zone & Multi-Service */
-    .zone-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .zone-btn {
-      padding: 10px; border: 2px solid var(--border); border-radius: 10px;
-      background: #fff; font-family: inherit; font-weight: 700; cursor: pointer;
-    }
+    .zone-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .zone-btn { padding: 10px; border: 2px solid var(--border); border-radius: 10px; background: #fff; font-family: inherit; font-weight: 700; cursor: pointer; }
     .zone-btn.active.vip { border-color: var(--vip); background: var(--vip-bg); color: var(--vip); }
     .zone-btn.active.ground { border-color: var(--accent); background: #e0f2fe; color: var(--accent); }
 
     .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .service-btn {
       padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 8px;
-      background: #f8fafc; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      background: #f8fafc; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center;
     }
     .service-btn.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .srv-price-tag { font-size: 0.78rem; background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 4px; }
+    .service-btn.selected .srv-price-tag { background: rgba(255,255,255,0.25); }
+
+    /* Live Calculation Banner */
+    .calc-banner {
+      background: #f8fafc; border: 1.5px dashed var(--accent); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
 
     /* Inputs & Buttons */
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
@@ -176,13 +114,15 @@
       border-radius: 8px; font-family: inherit; font-size: 0.95rem; background: #fff;
     }
 
-    .pill-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pill-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pill-group.two { grid-template-columns: 1fr 1fr; }
     .pill-opt {
-      padding: 9px; border: 1.5px solid var(--border); border-radius: 8px;
-      text-align: center; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+      padding: 9px 6px; border: 1.5px solid var(--border); border-radius: 8px;
+      text-align: center; font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
     .pill-opt.selected.aba { background: var(--aba); color: #fff; border-color: var(--aba); }
     .pill-opt.selected.cash { background: var(--cash); color: #fff; border-color: var(--cash); }
+    .pill-opt.selected.free { background: #7c3aed; color: #fff; border-color: #7c3aed; }
     .pill-opt.selected.curr { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .btn-submit {
@@ -190,42 +130,51 @@
       background: var(--accent); color: #fff; font-family: inherit;
       font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 6px;
     }
+    .btn-submit.success { background: var(--cash); }
     .btn-submit.danger { background: var(--expense); }
-    .btn-print {
-      background: #334155; color: #fff; border: none; padding: 6px 10px;
-      border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-    }
+    .btn-print { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 
-    /* Period Tabs */
-    .period-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-    .period-btn {
-      padding: 8px; border: 1.5px solid var(--border); border-radius: 8px;
-      background: #fff; font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    /* Checkout Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75);
+      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 200;
     }
+    .modal-box {
+      background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px;
+      max-height: 92vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .loyalty-alert {
+      background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+      padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 10px; display: none;
+    }
+    .checkout-summary {
+      background: #f1f5f9; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.88rem;
+    }
+    .checkout-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+    /* Period Tabs & Tables */
+    .period-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .period-btn { padding: 8px; border: 1.5px solid var(--border); border-radius: 8px; background: #fff; font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .period-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Logs & Tables */
-    .log-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; gap: 8px;
-    }
+    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.84rem; gap: 8px; }
     .badge { padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
     .badge.vip { background: var(--vip-bg); color: var(--vip); }
     .badge.ground { background: #e0f2fe; color: var(--accent); }
     .badge.aba { background: #e0f2fe; color: var(--aba); }
     .badge.cash { background: #dcfce7; color: var(--cash); }
+    .badge.free { background: #ede9fe; color: #6d28d9; }
 
     .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
     .stat-label { font-size: 0.75rem; color: #64748b; }
-    .stat-val { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+    .stat-val { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
 
     .report-table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
     th, td { border: 1px solid #cbd5e1; padding: 6px 5px; text-align: center; white-space: nowrap; }
     th { background: #f1f5f9; }
 
-    /* POS Thermal Print Styling */
     #printArea { display: none; }
     @media print {
       body * { visibility: hidden; }
@@ -242,14 +191,62 @@
 <!-- ROLE SCREEN -->
 <div id="roleScreen">
   <h2 style="color:#fbbf24;">✂️ M9 Barber Shop</h2>
-  <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">ប្រព័ន្ធគ្រប់គ្រងការលក់ និងសេវាកម្ម</p>
+  <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">ប្រព័ន្ធគ្រប់គ្រង POS & កម្រៃជើងសារ ៣០%</p>
   <div class="role-card">
     <button class="role-btn btn-staff" onclick="enterStaffMode()">👨‍💼 ចូលជាបុគ្គលិក (បញ្ចូលទិន្នន័យ)</button>
-    <button class="role-btn btn-owner" onclick="showPinInput()">👑 ចូលជាម្ចាស់ហាង (តាមដាន & គ្រប់គ្រង)</button>
+    <button class="role-btn btn-owner" onclick="showPinInput()">👑 ចូលជាម្ចាស់ហាង (Admin / តាមដាន)</button>
     <div class="pin-box" id="pinBox">
       <input type="password" id="ownerPin" maxlength="4" placeholder="PIN (1234)" inputmode="numeric" />
       <button class="role-btn btn-owner" onclick="verifyOwner()">បញ្ជាក់លេខកូដ</button>
     </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL (ផ្ទាំងទូទាត់ប្រាក់ + លុយធីប + ព័ត៌មានភ្ញៀវ) -->
+<div class="modal-backdrop" id="checkoutModal">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>💳 ផ្ទាំងទូទាត់ប្រាក់ (Checkout)</span>
+      <button onclick="closeCheckout()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
+    </div>
+
+    <!-- Customer Loyalty Lookup -->
+    <div style="margin-bottom:10px;">
+      <label>ឈ្មោះ ឬ លេខទូរស័ព្ទភ្ញៀវ (ដើម្បីរាប់ចំនួនដង Free សេវា)</label>
+      <input type="text" id="custSearchInput" list="customerSuggestions" placeholder="វាយឈ្មោះ ឬ 012..." oninput="checkCustomerHistory()" />
+      <datalist id="customerSuggestions"></datalist>
+    </div>
+    <div class="loyalty-alert" id="loyaltyAlert"></div>
+
+    <!-- Payment Method -->
+    <div style="margin-bottom:10px;">
+      <label>វិធីទូទាត់</label>
+      <div class="pill-group">
+        <div class="pill-opt selected aba" onclick="setCheckoutPay('ABA', this)">ABA</div>
+        <div class="pill-opt cash" onclick="setCheckoutPay('លុយក្រៅ', this)">លុយក្រៅ</div>
+        <div class="pill-opt free" onclick="setCheckoutPay('FREE', this)">🎁 FREE សេវា</div>
+      </div>
+    </div>
+
+    <!-- Tip Input -->
+    <div class="form-row">
+      <div>
+        <label>លុយធីបបន្ថែមជូនជាង (Tip បើមាន)</label>
+        <input type="number" id="tipAmount" value="0" min="0" inputmode="decimal" oninput="updateCheckoutCalc()" />
+      </div>
+      <div>
+        <label>រូបិយប័ណ្ណ</label>
+        <div class="pill-group two">
+          <div class="pill-opt selected curr" onclick="setCheckoutCurr('$', this)">$</div>
+          <div class="pill-opt curr" onclick="setCheckoutCurr('៛', this)">៛</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Box -->
+    <div class="checkout-summary" id="checkoutSummaryBox"></div>
+
+    <button class="btn-submit success" onclick="confirmCheckoutSubmit()">✓ បញ្ជាក់ការទូទាត់ & រក្សាទុក</button>
   </div>
 </div>
 
@@ -275,50 +272,46 @@
     <button class="nav-btn active" onclick="switchTab('service', this)"><span>✂️</span><span>សេវាកម្ម</span></button>
     <button class="nav-btn" onclick="switchTab('product', this)"><span>🧴</span><span>ផលិតផល</span></button>
     <button class="nav-btn" onclick="switchTab('expense', this)"><span>💸</span><span>ចំណាយ</span></button>
+    <button class="nav-btn" onclick="switchTab('customers', this)"><span>📒</span><span>ភ្ញៀវប្រចាំ</span></button>
     <button class="nav-btn owner-only" id="navOwner" onclick="switchTab('owner', this)"><span>📊</span><span>របាយការណ៍</span></button>
     <button class="nav-btn owner-only" id="navStaffMgr" onclick="switchTab('staff-mgr', this)"><span>👥</span><span>បុគ្គលិក</span></button>
+    <button class="nav-btn owner-only" id="navPriceCfg" onclick="switchTab('price-cfg', this)"><span>⚙️</span><span>កំណត់តម្លៃ</span></button>
   </nav>
 </div>
 
 <div class="container">
 
-  <!-- TAB 1: SERVICE ENTRY -->
+  <!-- TAB 1: SERVICE ENTRY (1. DROPDOWN STAFF -> 2. AUTO-PRICED SERVICES -> 3. CHECKOUT) -->
   <div id="tab-service" class="tab-content active">
     <div class="card">
-      <div class="step-label"><span class="step-num">១</span> ជ្រើសរើសផ្នែក និង ឈ្មោះជាងជាមុន៖</div>
+      <div class="step-label"><span class="step-num">១</span> ជ្រើសរើសផ្នែក និង ឈ្មោះជាង (Dropdown)៖</div>
       <div class="zone-toggle">
         <button type="button" class="zone-btn active vip" onclick="setZone('VIP', this)">👑 I. VIP</button>
         <button type="button" class="zone-btn ground" onclick="setZone('ខាងក្រោម', this)">💈 II. ខាងក្រោម</button>
       </div>
-      <div class="staff-pick-grid" id="staffPickGrid"></div>
+
+      <div style="margin-bottom:14px;">
+        <select id="staffDropdown" onchange="onStaffDropdownChange()">
+          <option value="">-- សូមចុចជ្រើសរើសឈ្មោះជាង --</option>
+        </select>
+      </div>
 
       <div id="serviceStep2" class="locked-section">
-        <div class="step-label"><span class="step-num">២</span> ជ្រើសរើសសេវាកម្ម (អាចរើសបានច្រើនមុខ)៖</div>
+        <div class="step-label"><span class="step-num">២</span> ជ្រើសរើសសេវាកម្ម (តម្លៃកំណត់ដោយ Admin)៖</div>
         <div class="service-grid" id="serviceGrid"></div>
 
-        <div class="form-row">
+        <div class="calc-banner">
           <div>
-            <label>ទឹកប្រាក់សរុប ($ / ៛)</label>
-            <input type="number" id="srvAmount" placeholder="0" inputmode="decimal" />
+            <div style="font-size:0.78rem;color:#64748b;">តម្លៃសេវាសរុប៖ <strong id="previewTotal">$0</strong></div>
+            <div style="font-size:0.78rem;color:#0284c7;">ចំណែកជាង (៣០%)៖ <strong id="previewComm">$0</strong></div>
           </div>
-          <div>
-            <label>រូបិយប័ណ្ណ</label>
-            <div class="pill-group">
-              <div class="pill-opt selected curr" onclick="setPill('srvCurr', '$', this)">$</div>
-              <div class="pill-opt curr" onclick="setPill('srvCurr', '៛', this)">៛</div>
-            </div>
+          <div style="width:110px;">
+            <label style="font-size:0.7rem;">កែតម្លៃ (បើមាន)</label>
+            <input type="number" id="srvAmount" value="0" inputmode="decimal" oninput="updateLiveCommPreview()" style="padding:6px;font-weight:700;" />
           </div>
         </div>
 
-        <div style="margin-bottom:10px;">
-          <label>ការទូទាត់</label>
-          <div class="pill-group">
-            <div class="pill-opt selected aba" onclick="setPill('srvPay', 'ABA', this)">ABA</div>
-            <div class="pill-opt cash" onclick="setPill('srvPay', 'លុយក្រៅ', this)">លុយក្រៅ</div>
-          </div>
-        </div>
-
-        <button class="btn-submit" onclick="submitEntry('services')">✓ បញ្ជូនទិន្នន័យសេវាកម្ម</button>
+        <button class="btn-submit" onclick="openCheckoutModal()">💳 បន្តទៅទំព័រទូទាត់ប្រាក់ →</button>
       </div>
     </div>
 
@@ -349,7 +342,7 @@
         </div>
         <div>
           <label>រូបិយប័ណ្ណ</label>
-          <div class="pill-group">
+          <div class="pill-group two">
             <div class="pill-opt selected curr" onclick="setPill('prodCurr', '$', this)">$</div>
             <div class="pill-opt curr" onclick="setPill('prodCurr', '៛', this)">៛</div>
           </div>
@@ -357,12 +350,12 @@
       </div>
       <div style="margin-bottom:10px;">
         <label>ការទូទាត់</label>
-        <div class="pill-group">
+        <div class="pill-group two">
           <div class="pill-opt selected aba" onclick="setPill('prodPay', 'ABA', this)">ABA</div>
           <div class="pill-opt cash" onclick="setPill('prodPay', 'លុយក្រៅ', this)">លុយក្រៅ</div>
         </div>
       </div>
-      <button class="btn-submit" onclick="submitEntry('products')">✓ បញ្ជូនការលក់ផលិតផល</button>
+      <button class="btn-submit" onclick="submitSimpleEntry('products')">✓ បញ្ជូនការលក់ផលិតផល</button>
     </div>
   </div>
 
@@ -381,21 +374,30 @@
         </div>
         <div>
           <label>រូបិយប័ណ្ណ</label>
-          <div class="pill-group">
+          <div class="pill-group two">
             <div class="pill-opt selected curr" onclick="setPill('expCurr', '$', this)">$</div>
             <div class="pill-opt curr" onclick="setPill('expCurr', '៛', this)">៛</div>
           </div>
         </div>
       </div>
-      <button class="btn-submit danger" onclick="submitEntry('expenses')">✓ បញ្ជូនទិន្នន័យចំណាយ</button>
+      <button class="btn-submit danger" onclick="submitSimpleEntry('expenses')">✓ បញ្ជូនទិន្នន័យចំណាយ</button>
     </div>
   </div>
 
-  <!-- TAB 4: OWNER REPORT -->
+  <!-- TAB 4: CUSTOMER LOYALTY LIST -->
+  <div id="tab-customers" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span>📒 បញ្ជីភ្ញៀវប្រចាំ (តាមដានចំនួនដង Free សេវា)</span></div>
+      <input type="text" id="filterCustomerBox" placeholder="🔍 ស្វែងរកតាមឈ្មោះ ឬ លេខទូរស័ព្ទ..." oninput="renderCustomerList()" style="margin-bottom:10px;" />
+      <div id="customerDirectoryList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: OWNER REPORT (INCLUDES 30% COMMISSION & TIPS) -->
   <div id="tab-owner" class="tab-content">
     <div class="card">
       <div class="card-title">
-        <span>📊 របាយការណ៍សរុប</span>
+        <span>📊 របាយការណ៍សរុប (រួមទាំង ៣០%)</span>
         <button class="btn-print" onclick="printSummaryReport()">🖨️ Print របាយការណ៍</button>
       </div>
       <div class="period-tabs">
@@ -408,17 +410,22 @@
     </div>
 
     <div class="card">
+      <div class="card-title"><span>✂️ សង្ខេបចំណែកជាង ៣០% & លុយធីប</span></div>
+      <div class="report-table-wrap" id="staffCommissionTable"></div>
+    </div>
+
+    <div class="card">
       <div class="card-title"><span>តារាងប្រចាំ (I. VIP & II. ខាងក្រោម)</span></div>
       <div class="report-table-wrap" id="matrixTableWrap"></div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📜 ប្រតិបត្តិការលម្អិត (ចុច 🖨️ ដើម្បី Print វិក្កយបត្រ)</span></div>
+      <div class="card-title"><span>📜 ប្រតិបត្តិការលម្អិតទាំងអស់</span></div>
       <div id="allLiveFeed"></div>
     </div>
   </div>
 
-  <!-- TAB 5: STAFF MANAGEMENT -->
+  <!-- TAB 6: STAFF MANAGEMENT -->
   <div id="tab-staff-mgr" class="tab-content">
     <div class="card">
       <div class="card-title"><span>👥 បន្ថែមបុគ្គលិកថ្មី</span></div>
@@ -429,7 +436,7 @@
         </div>
         <div>
           <label>តួនាទី</label>
-          <input type="text" id="newStRole" placeholder="ឧ. ជាងកាត់សក់ / ក្រចក" />
+          <input type="text" id="newStRole" placeholder="ឧ. ជាងកាត់សក់" />
         </div>
       </div>
       <div class="form-row">
@@ -439,7 +446,7 @@
         </div>
         <div>
           <label>រូបិយប័ណ្ណប្រាក់ខែ</label>
-          <div class="pill-group">
+          <div class="pill-group two">
             <div class="pill-opt selected curr" onclick="setPill('stSalaryCurr', '$', this)">$</div>
             <div class="pill-opt curr" onclick="setPill('stSalaryCurr', '៛', this)">៛</div>
           </div>
@@ -449,8 +456,18 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>📋 បញ្ជីបុគ្គលិក & ប្រាក់ខែ</span></div>
+      <div class="card-title"><span>📋 បញ្ជីបុគ្គលិក & ប្រាក់ខែ + ៣០%</span></div>
       <div id="staffManagerList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 7: ADMIN SERVICE PRICE CONFIGURATION -->
+  <div id="tab-price-cfg" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span>⚙️ កំណត់តម្លៃសេវាកម្ម ($) ដោយ Admin</span></div>
+      <p style="font-size:0.78rem;color:#64748b;margin-bottom:10px;">កំណត់តម្លៃស្តង់ដារសម្រាប់ផ្នែក <strong>VIP</strong> និង <strong>ខាងក្រោម</strong>។ ពេលបុគ្គលិកចុចរើសសេវាកម្ម តម្លៃនេះនឹងលោតឡើងដោយស្វ័យប្រវត្តិ។</p>
+      <div id="priceConfigForm"></div>
+      <button class="btn-submit success" onclick="saveServicePrices()">✓ រក្សាទុកតម្លៃសេវាកម្ម</button>
     </div>
   </div>
 
@@ -458,7 +475,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, push, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const firebaseConfig = {
     databaseURL: "https://mini-app-m9-default-rtdb.firebaseio.com"
@@ -470,23 +487,38 @@
   const SERVICES = ['កក់', 'ត្រចៀក', 'ក្រចក', 'អ៊ុតត្រង់', 'កាត់សក់', 'លាបខ្មៅ', 'ម៉ាស្សាមុខ', 'ធ្វើសក់'];
   const OWNER_PIN = "1234";
 
+  const DEFAULT_PRICES = {
+    'កក់': { VIP: 5, 'ខាងក្រោម': 3 },
+    'ត្រចៀក': { VIP: 5, 'ខាងក្រោម': 3 },
+    'ក្រចក': { VIP: 5, 'ខាងក្រោម': 3 },
+    'អ៊ុតត្រង់': { VIP: 15, 'ខាងក្រោម': 10 },
+    'កាត់សក់': { VIP: 8, 'ខាងក្រោម': 5 },
+    'លាបខ្មៅ': { VIP: 10, 'ខាងក្រោម': 7 },
+    'ម៉ាស្សាមុខ': { VIP: 10, 'ខាងក្រោម': 6 },
+    'ធ្វើសក់': { VIP: 5, 'ខាងក្រោម': 3 }
+  };
+
   window.appState = {
     role: 'staff',
     zone: 'VIP',
-    selectedStaff: null,
+    selectedStaff: '',
     selectedServices: [],
-    srvCurr: '$', srvPay: 'ABA',
+    servicePrices: JSON.parse(JSON.stringify(DEFAULT_PRICES)),
+    checkoutPay: 'ABA',
+    checkoutCurr: '$',
     prodCurr: '$', prodPay: 'ABA',
     expCurr: '$',
     stSalaryCurr: '$',
     reportPeriod: 'day',
     staffList: [],
-    allRecords: {}
+    allRecords: {},
+    customers: {}
   };
 
   const dateInput = document.getElementById('reportDate');
   dateInput.value = new Date().toISOString().split('T')[0];
 
+  // Role Switching
   window.enterStaffMode = () => {
     window.appState.role = 'staff';
     document.getElementById('roleScreen').style.display = 'none';
@@ -526,16 +558,19 @@
     renderUI();
   };
 
+  // Staff Dropdown & Zone Selection
   window.setZone = (z, btn) => {
     window.appState.zone = z;
     document.querySelectorAll('.zone-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    renderServiceButtons();
+    recalcSelectedServicesPrice();
   };
 
-  window.pickStaff = (name) => {
-    window.appState.selectedStaff = name;
-    document.getElementById('serviceStep2').className = 'unlocked-section';
-    renderStaffPicker();
+  window.onStaffDropdownChange = () => {
+    const val = document.getElementById('staffDropdown').value;
+    window.appState.selectedStaff = val;
+    document.getElementById('serviceStep2').className = val ? 'unlocked-section' : 'locked-section';
   };
 
   window.toggleService = (s) => {
@@ -543,97 +578,162 @@
     if (idx > -1) window.appState.selectedServices.splice(idx, 1);
     else window.appState.selectedServices.push(s);
     renderServiceButtons();
+    recalcSelectedServicesPrice();
   };
 
+  function recalcSelectedServicesPrice() {
+    const z = window.appState.zone;
+    const total = window.appState.selectedServices.reduce((sum, s) => {
+      const pObj = window.appState.servicePrices[s] || { VIP: 0, 'ខាងក្រោម': 0 };
+      return sum + (parseFloat(pObj[z]) || 0);
+    }, 0);
+    document.getElementById('srvAmount').value = total;
+    updateLiveCommPreview();
+  }
+
+  window.updateLiveCommPreview = () => {
+    const amt = parseFloat(document.getElementById('srvAmount').value) || 0;
+    const comm = +(amt * 0.30).toFixed(2);
+    document.getElementById('previewTotal').innerText = `$${amt}`;
+    document.getElementById('previewComm').innerText = `$${comm}`;
+  };
+
+  // Checkout Modal Logic (Payment + Tip + Customer Loyalty)
+  window.openCheckoutModal = () => {
+    if (!window.appState.selectedStaff) return alert('សូមជ្រើសរើសឈ្មោះជាងជាមុនសិន!');
+    if (window.appState.selectedServices.length === 0) return alert('សូមជ្រើសរើសសេវាកម្មយ៉ាងតិច ១ មុខ!');
+    document.getElementById('custSearchInput').value = '';
+    document.getElementById('tipAmount').value = '0';
+    document.getElementById('loyaltyAlert').style.display = 'none';
+    updateCheckoutCalc();
+    document.getElementById('checkoutModal').style.display = 'flex';
+  };
+
+  window.closeCheckout = () => {
+    document.getElementById('checkoutModal').style.display = 'none';
+  };
+
+  window.setCheckoutPay = (pay, el) => {
+    window.appState.checkoutPay = pay;
+    el.parentElement.querySelectorAll('.pill-opt').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+    updateCheckoutCalc();
+  };
+
+  window.setCheckoutCurr = (curr, el) => {
+    window.appState.checkoutCurr = curr;
+    el.parentElement.querySelectorAll('.pill-opt').forEach(p => p.classList.remove('selected'));
+    el.classList.add('selected');
+    updateCheckoutCalc();
+  };
+
+  window.checkCustomerHistory = () => {
+    const q = document.getElementById('custSearchInput').value.trim();
+    const alertBox = document.getElementById('loyaltyAlert');
+    if (!q) { alertBox.style.display = 'none'; return; }
+
+    const key = q.toLowerCase();
+    const found = Object.values(window.appState.customers).find(c =>
+      (c.key && c.key.toLowerCase() === key) || (c.label && c.label.toLowerCase().includes(key))
+    );
+
+    if (found) {
+      const visits = found.visits || 0;
+      const freeCount = found.freeUsed || 0;
+      alertBox.style.display = 'block';
+      alertBox.innerHTML = `⭐ ភ្ញៀវចាស់៖ <strong>${found.label}</strong> — ធ្លាប់មកប្រើសេវា <strong>${visits} ដង</strong> (ធ្លាប់ Free ${freeCount} ដង)។`;
+    } else {
+      alertBox.style.display = 'block';
+      alertBox.innerHTML = `🆕 ភ្ញៀវថ្មី៖ <strong>${q}</strong> (នឹងរក្សាទុកជាលើកទី ១)`;
+    }
+  };
+
+  window.updateCheckoutCalc = () => {
+    const isFree = window.appState.checkoutPay === 'FREE';
+    const baseAmt = isFree ? 0 : (parseFloat(document.getElementById('srvAmount').value) || 0);
+    const tipAmt = parseFloat(document.getElementById('tipAmount').value) || 0;
+    const curr = window.appState.checkoutCurr;
+    const staffComm = +(baseAmt * 0.30).toFixed(2);
+    const shopNet = +(baseAmt - staffComm).toFixed(2);
+
+    document.getElementById('checkoutSummaryBox').innerHTML = `
+      <div class="checkout-line"><span>ជាង៖</span><strong>${window.appState.selectedStaff} (${window.appState.zone})</strong></div>
+      <div class="checkout-line"><span>សេវាកម្ម៖</span><strong>${window.appState.selectedServices.join(' + ')}</strong></div>
+      <div class="checkout-line"><span>ថ្លៃសេវា៖</span><strong>${isFree ? 'FREE ($0)' : fmt(baseAmt, curr)}</strong></div>
+      <div class="checkout-line"><span>លុយធីបជូនជាង (Tip)៖</span><strong>${fmt(tipAmt, curr)}</strong></div>
+      <hr style="border:none;border-top:1px dashed #cbd5e1;margin:6px 0;"/>
+      <div class="checkout-line" style="color:#0284c7;"><span>ចំណែកជាង (៣០% + Tip)៖</span><strong>${fmt(staffComm + tipAmt, curr)}</strong></div>
+      <div class="checkout-line" style="color:#15803d;"><span>ចំណូលហាងសុទ្ធ (៧០%)៖</span><strong>${fmt(shopNet, curr)}</strong></div>
+    `;
+  };
+
+  window.confirmCheckoutSubmit = () => {
+    const d = dateInput.value;
+    const timeStr = new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' });
+    const isFree = window.appState.checkoutPay === 'FREE';
+    const baseAmt = isFree ? 0 : (parseFloat(document.getElementById('srvAmount').value) || 0);
+    const tipAmt = parseFloat(document.getElementById('tipAmount').value) || 0;
+    const curr = window.appState.checkoutCurr;
+    const staffComm = +(baseAmt * 0.30).toFixed(2);
+    const custRaw = document.getElementById('custSearchInput').value.trim();
+
+    const payload = {
+      timestamp: timeStr,
+      date: d,
+      zone: window.appState.zone,
+      services: window.appState.selectedServices,
+      service: window.appState.selectedServices.join(' + '),
+      staff: window.appState.selectedStaff,
+      amount: baseAmt,
+      commission30: staffComm,
+      tip: tipAmt,
+      curr: curr,
+      pay: window.appState.checkoutPay,
+      customer: custRaw || 'ភ្ញៀវទូទៅ'
+    };
+
+    // Update Customer Visit Count in Cloud
+    if (custRaw) {
+      const cleanKey = custRaw.replace(/[.#$\[\]\/]/g, '_').toLowerCase();
+      const existing = window.appState.customers[cleanKey] || { key: cleanKey, label: custRaw, visits: 0, freeUsed: 0 };
+      set(ref(db, `salon_customers/${cleanKey}`), {
+        key: cleanKey,
+        label: custRaw,
+        visits: (existing.visits || 0) + 1,
+        freeUsed: (existing.freeUsed || 0) + (isFree ? 1 : 0),
+        lastVisit: d
+      });
+    }
+
+    push(ref(db, `salon_records/${d}/services`), payload).then(() => {
+      closeCheckout();
+      window.appState.selectedServices = [];
+      document.getElementById('srvAmount').value = '0';
+      renderServiceButtons();
+      updateLiveCommPreview();
+      if (confirm('✓ បានទូទាត់ និងរក្សាទុកជោគជ័យ! តើអ្នកចង់ Print វិក្កយបត្រ POS ទេ?')) {
+        printReceipt('services', payload);
+      }
+    });
+  };
+
+  // Product & Expense Submission
   window.setPill = (key, val, el) => {
     window.appState[key] = val;
     el.parentElement.querySelectorAll('.pill-opt').forEach(p => p.classList.remove('selected'));
     el.classList.add('selected');
   };
 
-  window.setReportPeriod = (p, btn) => {
-    window.appState.reportPeriod = p;
-    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    renderUI();
-  };
-
-  window.addStaffToCloud = () => {
-    const name = document.getElementById('newStName').value.trim();
-    const role = document.getElementById('newStRole').value.trim() || 'ជាងទូទៅ';
-    const salary = parseFloat(document.getElementById('newStSalary').value) || 0;
-    if (!name) return alert('សូមបញ្ចូលឈ្មោះបុគ្គលិក!');
-
-    push(ref(db, 'salon_staff'), {
-      name, role, salary, currency: window.appState.stSalaryCurr
-    }).then(() => {
-      document.getElementById('newStName').value = '';
-      document.getElementById('newStRole').value = '';
-      document.getElementById('newStSalary').value = '';
-      alert('✓ បានបន្ថែមបុគ្គលិករួចរាល់!');
-    });
-  };
-
-  window.deleteStaffFromCloud = (id) => {
-    if (!confirm('តើអ្នកពិតជាចង់លុបបុគ្គលិកនេះមែនទេ?')) return;
-    remove(ref(db, `salon_staff/${id}`));
-  };
-
-  onValue(ref(db, 'salon_staff'), (snap) => {
-    const val = snap.val();
-    if (!val) {
-      window.appState.staffList = [
-        { id: 'def1', name: 'ជាងទី ១', role: 'ជាងកាត់សក់', salary: 0, currency: '$' },
-        { id: 'def2', name: 'ជាងទី ២', role: 'ជាងកាត់សក់', salary: 0, currency: '$' }
-      ];
-    } else {
-      window.appState.staffList = Object.entries(val).map(([id, v]) => ({ id, ...v }));
-    }
-    renderStaffPicker();
-    renderUI();
-  });
-
-  onValue(ref(db, 'salon_records'), (snap) => {
-    window.appState.allRecords = snap.val() || {};
-    renderUI();
-  });
-
-  window.submitEntry = (type) => {
+  window.submitSimpleEntry = (type) => {
     const d = dateInput.value;
     const timeStr = new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' });
     let payload = { timestamp: timeStr, date: d };
 
-    if (type === 'services') {
-      if (!window.appState.selectedStaff) return alert('សូមជ្រើសរើសជាងជាមុនសិន!');
-      if (window.appState.selectedServices.length === 0) return alert('សូមជ្រើសរើសសេវាកម្មយ៉ាងតិច ១ មុខ!');
-      const amt = parseFloat(document.getElementById('srvAmount').value);
-      if (!amt || amt <= 0) return alert('សូមបញ្ចូលទឹកប្រាក់!');
-
-      payload = {
-        ...payload,
-        zone: window.appState.zone,
-        services: window.appState.selectedServices,
-        service: window.appState.selectedServices.join(' + '),
-        staff: window.appState.selectedStaff,
-        amount: amt,
-        curr: window.appState.srvCurr,
-        pay: window.appState.srvPay
-      };
-      document.getElementById('srvAmount').value = '';
-      window.appState.selectedServices = [];
-      renderServiceButtons();
-    } else if (type === 'products') {
+    if (type === 'products') {
       const name = document.getElementById('prodName').value.trim();
       const amt = parseFloat(document.getElementById('prodAmount').value);
       if (!name || !amt || amt <= 0) return alert('សូមបញ្ចូលឈ្មោះផលិតផល និងតម្លៃ!');
-      payload = {
-        ...payload,
-        name,
-        staff: document.getElementById('prodStaff').value,
-        amount: amt,
-        curr: window.appState.prodCurr,
-        pay: window.appState.prodPay
-      };
+      payload = { ...payload, name, staff: document.getElementById('prodStaff').value, amount: amt, curr: window.appState.prodCurr, pay: window.appState.prodPay };
       document.getElementById('prodName').value = '';
       document.getElementById('prodAmount').value = '';
     } else if (type === 'expenses') {
@@ -646,9 +746,7 @@
     }
 
     push(ref(db, `salon_records/${d}/${type}`), payload).then(() => {
-      if (confirm('✓ បានរក្សាទុកជោគជ័យ! តើអ្នកចង់ Print វិក្កយបត្រ POS ឥឡូវនេះទេ?')) {
-        printReceipt(type, payload);
-      }
+      alert('✓ បានរក្សាទុកជោគជ័យ!');
     });
   };
 
@@ -658,6 +756,83 @@
     remove(ref(db, `salon_records/${dateKey}/${type}/${id}`));
   };
 
+  // Admin Service Price Settings
+  window.saveServicePrices = () => {
+    const updated = {};
+    SERVICES.forEach(s => {
+      const vipVal = parseFloat(document.getElementById(`price_vip_${s}`).value) || 0;
+      const gndVal = parseFloat(document.getElementById(`price_gnd_${s}`).value) || 0;
+      updated[s] = { VIP: vipVal, 'ខាងក្រោម': gndVal };
+    });
+    set(ref(db, 'salon_prices'), updated).then(() => {
+      alert('✓ បានរក្សាទុកតម្លៃសេវាកម្មថ្មីជោគជ័យ!');
+    });
+  };
+
+  function renderPriceConfigForm() {
+    document.getElementById('priceConfigForm').innerHTML = SERVICES.map(s => {
+      const p = window.appState.servicePrices[s] || { VIP: 0, 'ខាងក្រោម': 0 };
+      return `
+        <div class="form-row" style="align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;">
+          <div><strong>✂️ ${s}</strong></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div><label>VIP ($)</label><input type="number" id="price_vip_${s}" value="${p.VIP}" /></div>
+            <div><label>ខាងក្រោម ($)</label><input type="number" id="price_gnd_${s}" value="${p['ខាងក្រោម']}" /></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Staff Cloud CRUD
+  window.addStaffToCloud = () => {
+    const name = document.getElementById('newStName').value.trim();
+    const role = document.getElementById('newStRole').value.trim() || 'ជាងកាត់សក់';
+    const salary = parseFloat(document.getElementById('newStSalary').value) || 0;
+    if (!name) return alert('សូមបញ្ចូលឈ្មោះបុគ្គលិក!');
+
+    push(ref(db, 'salon_staff'), { name, role, salary, currency: window.appState.stSalaryCurr }).then(() => {
+      document.getElementById('newStName').value = '';
+      document.getElementById('newStRole').value = '';
+      document.getElementById('newStSalary').value = '';
+      alert('✓ បានបន្ថែមបុគ្គលិករួចរាល់!');
+    });
+  };
+
+  window.deleteStaffFromCloud = (id) => {
+    if (!confirm('តើអ្នកពិតជាចង់លុបបុគ្គលិកនេះមែនទេ?')) return;
+    remove(ref(db, `salon_staff/${id}`));
+  };
+
+  // Firebase Listeners
+  onValue(ref(db, 'salon_prices'), (snap) => {
+    if (snap.val()) window.appState.servicePrices = snap.val();
+    renderServiceButtons();
+    renderPriceConfigForm();
+  });
+
+  onValue(ref(db, 'salon_staff'), (snap) => {
+    const val = snap.val();
+    window.appState.staffList = val
+      ? Object.entries(val).map(([id, v]) => ({ id, ...v }))
+      : [{ id: 'def1', name: 'ជាងទី ១', role: 'ជាងកាត់សក់', salary: 0, currency: '$' }];
+    renderStaffDropdowns();
+    renderUI();
+  });
+
+  onValue(ref(db, 'salon_customers'), (snap) => {
+    window.appState.customers = snap.val() || {};
+    const dl = document.getElementById('customerSuggestions');
+    dl.innerHTML = Object.values(window.appState.customers).map(c => `<option value="${c.label}">`).join('');
+    renderCustomerList();
+  });
+
+  onValue(ref(db, 'salon_records'), (snap) => {
+    window.appState.allRecords = snap.val() || {};
+    renderUI();
+  });
+
+  // POS Print
   window.printReceipt = (type, item) => {
     const area = document.getElementById('printArea');
     const title = type === 'services' ? `${item.zone} - ${item.service}` : (type === 'products' ? item.name : item.desc);
@@ -668,12 +843,14 @@
         <small>${item.date} ${item.timestamp || ''}</small>
       </div>
       <div style="margin-bottom:6px;">
-        <div><strong>បរិយាយ៖</strong> ${title}</div>
+        <div><strong>ភ្ញៀវ៖</strong> ${item.customer || 'ទូទៅ'}</div>
+        <div><strong>សេវា៖</strong> ${title}</div>
         ${item.staff ? `<div><strong>ជាង៖</strong> ${item.staff}</div>` : ''}
         ${item.pay ? `<div><strong>ទូទាត់៖</strong> ${item.pay}</div>` : ''}
+        ${item.tip ? `<div><strong>លុយធីប៖</strong> ${fmt(item.tip, item.curr)}</div>` : ''}
       </div>
       <div style="border-top:1px dashed #000;padding-top:6px;font-size:13px;font-weight:bold;text-align:right;">
-        សរុប៖ ${fmt(item.amount, item.curr)}
+        សរុប៖ ${fmt((item.amount || 0) + (item.tip || 0), item.curr)}
       </div>
       <div style="text-align:center;margin-top:10px;font-size:10px;">សូមអរគុណ!</div>
     `;
@@ -681,51 +858,75 @@
   };
 
   window.printSummaryReport = () => {
-    const { label, abaUSD, abaKHR, cashUSD, cashKHR, expUSD, expKHR } = getAggregatedData();
+    const agg = getAggregatedData();
     const area = document.getElementById('printArea');
     area.innerHTML = `
       <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
         <strong style="font-size:14px;">M9 BARBER SHOP</strong><br/>
-        <span>${label}</span>
+        <span>${agg.label}</span>
       </div>
-      <div>ABA ($): $${abaUSD}</div>
-      <div>ABA (៛): ${abaKHR.toLocaleString()}៛</div>
-      <div>លុយក្រៅ ($): $${cashUSD}</div>
-      <div>លុយក្រៅ (៛): ${cashKHR.toLocaleString()}៛</div>
-      <div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;">
-        ចំណាយ ($): -$${expUSD}<br/>
-        ចំណាយ (៛): -${expKHR.toLocaleString()}៛
-      </div>
+      <div>ABA ($): $${agg.abaUSD} | ${agg.abaKHR.toLocaleString()}៛</div>
+      <div>លុយក្រៅ ($): $${agg.cashUSD} | ${agg.cashKHR.toLocaleString()}៛</div>
+      <div>កាត់ ៣០% ជាង: -$${agg.commUSD} | -${agg.commKHR.toLocaleString()}៛</div>
+      <div>ចំណាយ: -$${agg.expUSD} | -${agg.expKHR.toLocaleString()}៛</div>
       <div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:bold;">
-        សល់សុទ្ធ ($): $${cashUSD - expUSD}<br/>
-        សល់សុទ្ធ (៛): ${(cashKHR - expKHR).toLocaleString()}៛
+        សល់ហាងសុទ្ធ ($): $${+(agg.abaUSD + agg.cashUSD - agg.commUSD - agg.expUSD).toFixed(2)}
       </div>
     `;
     window.print();
   };
 
-  function renderStaffPicker() {
-    document.getElementById('staffPickGrid').innerHTML = window.appState.staffList.map(st => `
-      <button type="button" class="staff-pick-btn ${window.appState.selectedStaff === st.name ? 'selected' : ''}" onclick="pickStaff('${st.name}')">
-        <span class="staff-pick-name">👤 ${st.name}</span>
-        <span class="staff-pick-role">${st.role || 'ជាង'}</span>
-      </button>
-    `).join('');
+  function renderStaffDropdowns() {
+    const dd = document.getElementById('staffDropdown');
+    const cur = dd.value;
+    dd.innerHTML = `<option value="">-- សូមចុចជ្រើសរើសឈ្មោះជាង --</option>` +
+      window.appState.staffList.map(st => `<option value="${st.name}">${st.name} (${st.role || 'ជាង'})</option>`).join('');
+    if (cur) dd.value = cur;
 
     document.getElementById('prodStaff').innerHTML = window.appState.staffList.map(st => `<option value="${st.name}">${st.name}</option>`).join('');
   }
 
   function renderServiceButtons() {
+    const z = window.appState.zone;
     document.getElementById('serviceGrid').innerHTML = SERVICES.map(s => {
       const isSel = window.appState.selectedServices.includes(s);
+      const pObj = window.appState.servicePrices[s] || { VIP: 0, 'ខាងក្រោម': 0 };
       return `<button type="button" class="service-btn ${isSel ? 'selected' : ''}" onclick="toggleService('${s}')">
-        <span>${s}</span><span>${isSel ? '✓' : ''}</span>
+        <span>${isSel ? '✓ ' : ''}${s}</span>
+        <span class="srv-price-tag">$${pObj[z] || 0}</span>
       </button>`;
     }).join('');
   }
 
+  window.renderCustomerList = () => {
+    const q = (document.getElementById('filterCustomerBox')?.value || '').toLowerCase();
+    const list = Object.values(window.appState.customers)
+      .filter(c => !q || (c.label || '').toLowerCase().includes(q))
+      .sort((a, b) => (b.visits || 0) - (a.visits || 0));
+
+    document.getElementById('customerDirectoryList').innerHTML = list.length ? list.map(c => `
+      <div class="log-item">
+        <div>
+          <strong>👤 ${c.label}</strong><br/>
+          <small style="color:#64748b;">មកចុងក្រោយ៖ ${c.lastVisit || '-'}</small>
+        </div>
+        <div style="text-align:right;">
+          <span class="badge ground">មក ${c.visits || 0} ដង</span>
+          <span class="badge free">Free ${c.freeUsed || 0} ដង</span>
+        </div>
+      </div>
+    `).join('') : '<p style="color:#64748b;font-size:0.85rem;">មិនទាន់មានទិន្នន័យភ្ញៀវនៅឡើយទេ។</p>';
+  };
+
+  window.setReportPeriod = (p, btn) => {
+    window.appState.reportPeriod = p;
+    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderUI();
+  };
+
   function fmt(val, curr) {
-    return curr === '$' ? `$${val}` : `${val.toLocaleString()}៛`;
+    return curr === '$' ? `$${val}` : `${Number(val).toLocaleString()}៛`;
   }
 
   function getAggregatedData() {
@@ -749,14 +950,28 @@
       if (dayObj.expenses) Object.entries(dayObj.expenses).forEach(([id, v]) => expenses.push({ id, dateKey: dKey, ...v }));
     });
 
-    let abaUSD = 0, abaKHR = 0, cashUSD = 0, cashKHR = 0, expUSD = 0, expKHR = 0;
-    [...services, ...products].forEach(x => {
+    let abaUSD = 0, abaKHR = 0, cashUSD = 0, cashKHR = 0, expUSD = 0, expKHR = 0, commUSD = 0, commKHR = 0, tipUSD = 0, tipKHR = 0;
+
+    services.forEach(x => {
+      const c30 = x.commission30 !== undefined ? x.commission30 : +(x.amount * 0.30).toFixed(2);
+      const tp = x.tip || 0;
+      if (x.curr === '$') { commUSD += c30; tipUSD += tp; } else { commKHR += c30; tipKHR += tp; }
+      if (x.pay === 'ABA') { x.curr === '$' ? abaUSD += x.amount : abaKHR += x.amount; }
+      else if (x.pay === 'លុយក្រៅ') { x.curr === '$' ? cashUSD += x.amount : cashKHR += x.amount; }
+    });
+
+    products.forEach(x => {
       if (x.pay === 'ABA') { x.curr === '$' ? abaUSD += x.amount : abaKHR += x.amount; }
       else { x.curr === '$' ? cashUSD += x.amount : cashKHR += x.amount; }
     });
+
     expenses.forEach(x => { x.curr === '$' ? expUSD += x.amount : expKHR += x.amount; });
 
-    return { label, services: services.reverse(), products: products.reverse(), expenses: expenses.reverse(), abaUSD, abaKHR, cashUSD, cashKHR, expUSD, expKHR };
+    return {
+      label, services: services.reverse(), products: products.reverse(), expenses: expenses.reverse(),
+      abaUSD: +abaUSD.toFixed(2), abaKHR, cashUSD: +cashUSD.toFixed(2), cashKHR,
+      expUSD: +expUSD.toFixed(2), expKHR, commUSD: +commUSD.toFixed(2), commKHR, tipUSD: +tipUSD.toFixed(2), tipKHR
+    };
   }
 
   function renderUI() {
@@ -765,27 +980,59 @@
     const todaySrvs = todayObj.services ? Object.entries(todayObj.services).map(([id, v]) => ({ id, ...v })).reverse() : [];
 
     document.getElementById('srvCount').innerText = todaySrvs.length + ' ដង';
-    document.getElementById('serviceLog').innerHTML = todaySrvs.slice(0, 10).map(x => `
-      <div class="log-item">
-        <div><span class="badge ${x.zone==='VIP'?'vip':'ground'}">${x.zone}</span> <strong>${x.service}</strong> (${x.staff})</div>
-        <div>
-          <span class="badge ${x.pay==='ABA'?'aba':'cash'}">${x.pay}</span> <strong>${fmt(x.amount, x.curr)}</strong>
-          <button class="btn-print" style="margin-left:4px;padding:3px 6px;" onclick='printReceipt("services", ${JSON.stringify(x)})'>🖨️</button>
+    document.getElementById('serviceLog').innerHTML = todaySrvs.slice(0, 12).map(x => {
+      const c30 = x.commission30 !== undefined ? x.commission30 : +(x.amount * 0.30).toFixed(2);
+      return `
+        <div class="log-item">
+          <div>
+            <span class="badge ${x.zone==='VIP'?'vip':'ground'}">${x.zone}</span>
+            <strong>${x.service}</strong> (${x.staff})<br/>
+            <small style="color:#64748b;">ភ្ញៀវ៖ ${x.customer || 'ទូទៅ'} | ៣០%ជាង៖ ${fmt(c30, x.curr)} ${x.tip ? `| Tip: ${fmt(x.tip, x.curr)}` : ''}</small>
+          </div>
+          <div>
+            <span class="badge ${x.pay==='ABA'?'aba':(x.pay==='FREE'?'free':'cash')}">${x.pay}</span>
+            <strong>${fmt(x.amount, x.curr)}</strong>
+            <button class="btn-print" style="margin-left:4px;padding:3px 6px;" onclick='printReceipt("services", ${JSON.stringify(x)})'>🖨️</button>
+          </div>
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
 
     if (window.appState.role !== 'owner') return;
 
     const agg = getAggregatedData();
+    const netShopUSD = +(agg.abaUSD + agg.cashUSD - agg.commUSD - agg.expUSD).toFixed(2);
+    const netShopKHR = agg.abaKHR + agg.cashKHR - agg.commKHR - agg.expKHR;
+
     document.getElementById('periodLabel').innerText = `កំពុងបង្ហាញ៖ ${agg.label}`;
     document.getElementById('grandSummary').innerHTML = `
       <div class="stat-box"><div class="stat-label">ចំណូល ABA</div><div class="stat-val" style="color:var(--aba)">$${agg.abaUSD} | ${agg.abaKHR.toLocaleString()}៛</div></div>
       <div class="stat-box"><div class="stat-label">ចំណូល លុយក្រៅ</div><div class="stat-val" style="color:var(--cash)">$${agg.cashUSD} | ${agg.cashKHR.toLocaleString()}៛</div></div>
-      <div class="stat-box"><div class="stat-label">ចំណាយ (IV)</div><div class="stat-val" style="color:var(--expense)">$${agg.expUSD} | ${agg.expKHR.toLocaleString()}៛</div></div>
-      <div class="stat-box"><div class="stat-label">សល់សុទ្ធ (លុយក្រៅ)</div><div class="stat-val">$${agg.cashUSD - agg.expUSD} | ${(agg.cashKHR - agg.expKHR).toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">កាត់ ៣០% ជូនជាងសរុប</div><div class="stat-val" style="color:#0284c7">$${agg.commUSD} | ${agg.commKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">លុយធីបជាងសរុប (Tip)</div><div class="stat-val" style="color:#7c3aed">$${agg.tipUSD} | ${agg.tipKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">ចំណាយហាង (IV)</div><div class="stat-val" style="color:var(--expense)">-$${agg.expUSD} | -${agg.expKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box" style="background:#dcfce7;border-color:#22c55e;"><div class="stat-label" style="color:#15803d;">ចំណូលហាងសុទ្ធ (៧០% - ចំណាយ)</div><div class="stat-val" style="color:#15803d;">$${netShopUSD} | ${netShopKHR.toLocaleString()}៛</div></div>
     `;
 
+    // Staff 30% Commission + Tip Breakdown Table
+    let stTable = `<table><thead><tr><th>ឈ្មោះជាង</th><th>ចំនួនដង</th><th>ចំណូលសេវាសរុប</th><th>ចំណែកជាង (៣០%)</th><th>លុយធីប (Tip)</th><th>សរុបជាងទទួលបាន</th></tr></thead><tbody>`;
+    window.appState.staffList.forEach(st => {
+      const mySrvs = agg.services.filter(x => x.staff === st.name);
+      const totU = mySrvs.filter(x => x.curr === '$').reduce((a, b) => a + b.amount, 0);
+      const c30U = mySrvs.filter(x => x.curr === '$').reduce((a, b) => a + (b.commission30 !== undefined ? b.commission30 : b.amount * 0.3), 0);
+      const tipU = mySrvs.filter(x => x.curr === '$').reduce((a, b) => a + (b.tip || 0), 0);
+      stTable += `<tr>
+        <td><strong>${st.name}</strong></td>
+        <td>${mySrvs.length}</td>
+        <td>$${+totU.toFixed(2)}</td>
+        <td style="color:#0284c7;font-weight:700;">$${+c30U.toFixed(2)}</td>
+        <td style="color:#7c3aed;">$${+tipU.toFixed(2)}</td>
+        <td style="background:#e0f2fe;font-weight:700;">$${+(c30U + tipU).toFixed(2)}</td>
+      </tr>`;
+    });
+    document.getElementById('staffCommissionTable').innerHTML = stTable + `</tbody></table>`;
+
+    // Matrix Table
     let html = `<table><thead><tr><th>ផ្នែក</th><th>ទូទាត់</th>${SERVICES.map(s=>`<th>${s}</th>`).join('')}<th>សរុប</th></tr></thead><tbody>`;
     ['VIP', 'ខាងក្រោម'].forEach(z => {
       ['ABA', 'លុយក្រៅ'].forEach(p => {
@@ -802,8 +1049,12 @@
     });
     document.getElementById('matrixTableWrap').innerHTML = html + `</tbody></table>`;
 
+    // All Feed
     const feed = [
-      ...agg.services.map(x => ({ ...x, _type: 'services', label: `[${x.zone}] ${x.service} (${x.staff})` })),
+      ...agg.services.map(x => {
+        const c30 = x.commission30 !== undefined ? x.commission30 : +(x.amount * 0.30).toFixed(2);
+        return { ...x, _type: 'services', label: `[${x.zone}] ${x.service} (${x.staff}) — ភ្ញៀវ: ${x.customer || 'ទូទៅ'} | 30%: ${fmt(c30, x.curr)} | Tip: ${fmt(x.tip||0, x.curr)}` };
+      }),
       ...agg.products.map(x => ({ ...x, _type: 'products', label: `[ផលិតផល] ${x.name} (${x.staff})` })),
       ...agg.expenses.map(x => ({ ...x, _type: 'expenses', label: `[ចំណាយ] ${x.desc}` }))
     ];
@@ -818,15 +1069,16 @@
       </div>
     `).join('');
 
+    // Staff Manager List
     document.getElementById('staffManagerList').innerHTML = window.appState.staffList.map(st => {
-      const items = [...agg.services, ...agg.products].filter(x => x.staff === st.name);
-      const u = items.filter(x => x.curr === '$').reduce((a,b)=>a+b.amount,0);
-      const k = items.filter(x => x.curr === '៛').reduce((a,b)=>a+b.amount,0);
+      const mySrvs = agg.services.filter(x => x.staff === st.name);
+      const c30U = mySrvs.filter(x => x.curr === '$').reduce((a, b) => a + (b.commission30 !== undefined ? b.commission30 : b.amount * 0.3), 0);
+      const tipU = mySrvs.filter(x => x.curr === '$').reduce((a, b) => a + (b.tip || 0), 0);
       return `
         <div class="log-item">
           <div>
             <strong>👤 ${st.name}</strong> <span class="badge ground">${st.role}</span><br/>
-            <small style="color:#475569">ប្រាក់ខែ៖ <strong>${fmt(st.salary || 0, st.currency || '$')}</strong> | រកបាន (${agg.label})៖ <strong>$${u} / ${k.toLocaleString()}៛</strong></small>
+            <small style="color:#475569">ប្រាក់ខែគោល៖ <strong>${fmt(st.salary || 0, st.currency || '$')}</strong> | ៣០% + Tip (${agg.label})៖ <strong>$${+(c30U + tipU).toFixed(2)}</strong></small>
           </div>
           ${!st.id.startsWith('def') ? `<button onclick="deleteStaffFromCloud('${st.id}')" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;">លុប</button>` : ''}
         </div>
@@ -836,7 +1088,8 @@
 
   dateInput.addEventListener('change', renderUI);
   renderServiceButtons();
-  renderStaffPicker();
+  renderStaffDropdowns();
+  renderPriceConfigForm();
 </script>
 </body>
 </html>
