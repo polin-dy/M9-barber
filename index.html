@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M9 Barber Shop - POS v3.3</title>
+  <title>M9 Barber Shop - POS v3.4</title>
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -224,7 +224,7 @@
     }
     .pill-opt.selected.aba { background: var(--aba); color: #fff; border-color: var(--aba); }
     .pill-opt.selected.cash { background: var(--cash); color: #fff; border-color: var(--cash); }
-    .pill-opt.selected.free { background: #7c3aed; color: #fff; border-color: #7c3aed); }
+    .pill-opt.selected.free { background: #7c3aed; color: #fff; border-color: #7c3aed; }
     .pill-opt.selected.curr { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .btn-submit {
@@ -241,7 +241,18 @@
       border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
 
-    /* Checkout Modal */
+    /* Cash Handover / Drawer Check Button */
+    .handover-btn {
+      border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155;
+      padding: 5px 9px; border-radius: 8px; font-family: inherit; font-size: 0.76rem;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+      transition: all 0.14s ease;
+    }
+    .handover-btn.checked {
+      background: #dcfce7; border-color: #16a34a; color: #15803d;
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75);
       display: none; justify-content: center; align-items: center; padding: 16px; z-index: 200;
@@ -331,6 +342,20 @@
   </div>
 </div>
 
+<!-- PIN MODAL FOR CASH HANDOVER / DRAWER TICK -->
+<div class="modal-backdrop" id="handoverPinModal">
+  <div class="modal-box" style="max-width:360px;">
+    <div class="card-title">
+      <span>🔐 បញ្ជាក់ការប្រគល់លុយក្រៅ / Cash Drawer</span>
+      <button onclick="closeHandoverPinModal()" style="background:#f1f5f9;border:none;width:32px;height:32px;border-radius:8px;font-size:1.1rem;cursor:pointer;">✕</button>
+    </div>
+    <p id="handoverTargetDesc" style="font-size:0.84rem;color:#475569;margin-bottom:12px;"></p>
+    <label>បញ្ចូលលេខកូដបញ្ជាក់ (PIN)</label>
+    <input type="password" id="handoverPinInput" maxlength="4" placeholder="1234" inputmode="numeric" style="text-align:center;font-size:1.2rem;letter-spacing:6px;margin-bottom:12px;" />
+    <button class="btn-submit success" onclick="confirmHandoverPin()">✓ បញ្ជាក់ និងគូសគ្រីស</button>
+  </div>
+</div>
+
 <!-- CHECKOUT MODAL -->
 <div class="modal-backdrop" id="checkoutModal">
   <div class="modal-box">
@@ -402,6 +427,7 @@
     <button class="nav-btn active" onclick="switchTab('service', this)"><span>✂️</span><span>សេវាកម្ម</span></button>
     <button class="nav-btn" onclick="switchTab('product', this)"><span>🧴</span><span>ផលិតផល</span></button>
     <button class="nav-btn" onclick="switchTab('expense', this)"><span>💸</span><span>ចំណាយ</span></button>
+    <button class="nav-btn" onclick="switchTab('daily-summary', this)"><span>📅</span><span>សរុបប្រចាំថ្ងៃ</span></button>
     <button class="nav-btn" onclick="switchTab('customers', this)"><span>📒</span><span>ភ្ញៀវប្រចាំ</span></button>
     <button class="nav-btn owner-only" id="navOwner" onclick="switchTab('owner', this)"><span>📊</span><span>របាយការណ៍</span></button>
     <button class="nav-btn owner-only" id="navStaffMgr" onclick="switchTab('staff-mgr', this)"><span>👥</span><span>បុគ្គលិក</span></button>
@@ -514,7 +540,22 @@
     </div>
   </div>
 
-  <!-- TAB 4: CUSTOMER LOYALTY LIST -->
+  <!-- TAB 4: DAILY SUMMARY (AVAILABLE TO STAFF & OWNER) -->
+  <div id="tab-daily-summary" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>📅 សរុបប្រចាំថ្ងៃ</span>
+        <span id="dailySummaryDateBadge" class="badge ground"></span>
+      </div>
+      <div class="summary-grid" id="dailySummaryCards"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>✂️ សង្ខេបតាមជាងប្រចាំថ្ងៃ</span></div>
+      <div class="report-table-wrap" id="dailyStaffSummaryTable"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: CUSTOMER LOYALTY LIST -->
   <div id="tab-customers" class="tab-content">
     <div class="card">
       <div class="card-title"><span>📒 បញ្ជីភ្ញៀវប្រចាំ (តាមដានចំនួនដង Free សេវា)</span></div>
@@ -523,7 +564,7 @@
     </div>
   </div>
 
-  <!-- TAB 5: OWNER REPORT -->
+  <!-- TAB 6: OWNER REPORT -->
   <div id="tab-owner" class="tab-content">
     <div class="card">
       <div class="card-title">
@@ -563,7 +604,7 @@
     </div>
   </div>
 
-  <!-- TAB 6: STAFF MANAGEMENT -->
+  <!-- TAB 7: STAFF MANAGEMENT -->
   <div id="tab-staff-mgr" class="tab-content">
     <div class="card">
       <div class="card-title"><span>👥 បន្ថែមបុគ្គលិកថ្មី</span></div>
@@ -599,7 +640,7 @@
     </div>
   </div>
 
-  <!-- TAB 7: ADMIN SERVICE PRICE CONFIGURATION -->
+  <!-- TAB 8: ADMIN SERVICE PRICE CONFIGURATION -->
   <div id="tab-price-cfg" class="tab-content">
     <div class="card">
       <div class="card-title"><span>⚙️ កំណត់តម្លៃសេវាកម្ម ($) ដោយ Admin</span></div>
@@ -613,7 +654,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, push, onValue, remove, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, push, onValue, remove, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const firebaseConfig = {
     databaseURL: "https://mini-app-m9-default-rtdb.firebaseio.com"
@@ -650,7 +691,8 @@
     reportPeriod: 'day',
     staffList: [],
     allRecords: {},
-    customers: {}
+    customers: {},
+    pendingHandover: null
   };
 
   const dateInput = document.getElementById('reportDate');
@@ -693,6 +735,35 @@
     document.getElementById('tab-' + tab).classList.add('active');
     btn.classList.add('active');
     renderUI();
+  };
+
+  // PIN-Protected Handover / Cash Drawer Tick
+  window.requestHandoverTick = (dateKey, type, id, currentState, labelText) => {
+    const nextState = !currentState;
+    window.appState.pendingHandover = { dateKey, type, id, nextState };
+    document.getElementById('handoverPinInput').value = '';
+    document.getElementById('handoverTargetDesc').innerHTML =
+      `${nextState ? 'ធីកបញ្ជាក់ថា <strong>បានប្រគល់លុយក្រៅ / ដាក់ចូល Cash Drawer រួច</strong>' : 'ដោះធីកចេញពីស្ថានភាព <strong>បានប្រគល់រួច</strong>'} សម្រាប់៖ <strong>${labelText}</strong>`;
+    document.getElementById('handoverPinModal').style.display = 'flex';
+  };
+
+  window.closeHandoverPinModal = () => {
+    window.appState.pendingHandover = null;
+    document.getElementById('handoverPinModal').style.display = 'none';
+  };
+
+  window.confirmHandoverPin = () => {
+    const pin = document.getElementById('handoverPinInput').value.trim();
+    if (pin !== OWNER_PIN) {
+      return alert('លេខកូដបញ្ជាក់មិនត្រឹមត្រូវ!');
+    }
+    const target = window.appState.pendingHandover;
+    if (!target) return;
+    update(ref(db, `salon_records/${target.dateKey}/${target.type}/${target.id}`), {
+      cashHandedOver: target.nextState
+    }).then(() => {
+      closeHandoverPinModal();
+    });
   };
 
   window.setZone = (z, btn) => {
@@ -822,6 +893,7 @@
       commission30: staffComm30,
       tip: tipAmt,
       tipSettledDaily: true,
+      cashHandedOver: false,
       curr: curr,
       pay: window.appState.checkoutPay,
       customer: custRaw || 'ភ្ញៀវទូទៅ'
@@ -866,7 +938,7 @@
       const name = document.getElementById('prodName').value.trim();
       const amt = parseFloat(document.getElementById('prodAmount').value);
       if (!name || !amt || amt <= 0) return alert('សូមបញ្ចូលឈ្មោះផលិតផល និងតម្លៃ!');
-      payload = { ...payload, name, staff: document.getElementById('prodStaff').value, amount: amt, curr: window.appState.prodCurr, pay: window.appState.prodPay };
+      payload = { ...payload, name, staff: document.getElementById('prodStaff').value, amount: amt, curr: window.appState.prodCurr, pay: window.appState.prodPay, cashHandedOver: false };
       document.getElementById('prodName').value = '';
       document.getElementById('prodAmount').value = '';
     } else if (type === 'expenses') {
@@ -1163,11 +1235,21 @@
     const selDate = dateInput.value;
     const todayObj = window.appState.allRecords[selDate] || {};
     const todaySrvs = todayObj.services ? Object.entries(todayObj.services).map(([id, v]) => ({ id, ...v })).reverse() : [];
+    const todayProds = todayObj.products ? Object.entries(todayObj.products).map(([id, v]) => ({ id, ...v })).reverse() : [];
+    const todayExps = todayObj.expenses ? Object.entries(todayObj.expenses).map(([id, v]) => ({ id, ...v })).reverse() : [];
 
+    // Staff Today Log with PIN-protected Handover / Cash Drawer Tick for លុយក្រៅ
     document.getElementById('srvCount').innerText = todaySrvs.length + ' ដង';
     document.getElementById('serviceLog').innerHTML = todaySrvs.slice(0, 12).map(x => {
       const c30 = x.commission30 !== undefined ? x.commission30 : +(x.amount * 0.30).toFixed(2);
       const tipNote = x.tip ? `| ធីប (ថ្ងៃនេះ)៖ ${fmt(x.tip, x.curr)}` : '';
+      const isCash = x.pay === 'លុយក្រៅ';
+      const handed = !!x.cashHandedOver;
+      const safeLabel = `${x.service} (${x.staff}) - ${fmt(x.amount, x.curr)}`.replace(/'/g, "");
+      const tickBtn = isCash
+        ? `<button type="button" class="handover-btn ${handed ? 'checked' : ''}" onclick="requestHandoverTick('${selDate}', 'services', '${x.id}', ${handed}, '${safeLabel}')">${handed ? '✓ ដាក់ Cash Drawer រួច' : '☐ ប្រគល់/ដាក់ Cash Drawer'}</button>`
+        : '';
+
       return `
         <div class="log-item">
           <div>
@@ -1178,11 +1260,46 @@
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
             <span class="badge ${x.pay==='ABA'?'aba':(x.pay==='FREE'?'free':'cash')}">${x.pay}</span>
             <strong>${fmt(x.amount, x.curr)}</strong>
+            ${tickBtn}
             <button class="btn-print" style="padding:5px 8px;" onclick='printReceipt("services", ${JSON.stringify(x)})'>🖨️</button>
           </div>
         </div>
       `;
     }).join('');
+
+    // Daily Summary Tab (Visible to Staff & Owner)
+    document.getElementById('dailySummaryDateBadge').innerText = selDate;
+    let dAbaU = 0, dAbaK = 0, dCashU = 0, dCashK = 0, dTipU = 0, dTipK = 0, dExpU = 0, dExpK = 0, dCommU = 0, dCommK = 0;
+    todaySrvs.forEach(x => {
+      const c30 = x.commission30 !== undefined ? x.commission30 : +(x.amount * 0.30).toFixed(2);
+      const tp = x.tip || 0;
+      if (x.curr === '$') { dCommU += c30; dTipU += tp; dAbaU += tp; }
+      else { dCommK += c30; dTipK += tp; dAbaK += tp; }
+      if (x.pay === 'ABA') { x.curr === '$' ? dAbaU += x.amount : dAbaK += x.amount; }
+      else if (x.pay === 'លុយក្រៅ') { x.curr === '$' ? dCashU += x.amount : dCashK += x.amount; }
+    });
+    todayProds.forEach(x => {
+      if (x.pay === 'ABA') { x.curr === '$' ? dAbaU += x.amount : dAbaK += x.amount; }
+      else { x.curr === '$' ? dCashU += x.amount : dCashK += x.amount; }
+    });
+    todayExps.forEach(x => { x.curr === '$' ? dExpU += x.amount : dExpK += x.amount; });
+
+    document.getElementById('dailySummaryCards').innerHTML = `
+      <div class="stat-box"><div class="stat-label">ចំណូល ABA ថ្ងៃនេះ (រួមទាំងធីប)</div><div class="stat-val" style="color:var(--aba)">$${+dAbaU.toFixed(2)} | ${dAbaK.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">លុយក្រៅសេវា/លក់ ថ្ងៃនេះ</div><div class="stat-val" style="color:var(--cash)">$${+dCashU.toFixed(2)} | ${dCashK.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">លុយធីបចូល ABA ថ្ងៃនេះ</div><div class="stat-val" style="color:#b45309">$${+dTipU.toFixed(2)} | ${dTipK.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">ប្រាក់ ៣០% ជាង ថ្ងៃនេះ</div><div class="stat-val" style="color:#0284c7">$${+dCommU.toFixed(2)} | ${dCommK.toLocaleString()}៛</div></div>
+    `;
+
+    let dStaffHtml = `<table><thead><tr><th>ឈ្មោះជាង</th><th>ដង</th><th>ប្រាក់សរុប ធ្វើសេវាកម្ម</th><th>ធីបថ្ងៃនេះ</th><th>ប្រាក់ ៣០%</th></tr></thead><tbody>`;
+    window.appState.staffList.forEach(st => {
+      const m = todaySrvs.filter(x => x.staff === st.name && x.curr === '$');
+      const tot = m.reduce((a, b) => a + b.amount, 0);
+      const tip = m.reduce((a, b) => a + (b.tip || 0), 0);
+      const c30 = m.reduce((a, b) => a + (b.commission30 !== undefined ? b.commission30 : b.amount * 0.3), 0);
+      dStaffHtml += `<tr><td><strong>${st.name}</strong></td><td>${m.length}</td><td>$${+tot.toFixed(2)}</td><td>$${+tip.toFixed(2)}</td><td style="color:#0284c7;font-weight:700;">$${+c30.toFixed(2)}</td></tr>`;
+    });
+    document.getElementById('dailyStaffSummaryTable').innerHTML = dStaffHtml + `</tbody></table>`;
 
     if (window.appState.role !== 'owner') return;
 
@@ -1202,8 +1319,9 @@
       <div class="stat-box" style="background:#dcfce7;border-color:#22c55e;"><div class="stat-label" style="color:#15803d;">ប្រាក់ចំណេញហាងសុទ្ធ (៧០% - ចំណាយ)</div><div class="stat-val" style="color:#15803d;">$${netShopUSD} | ${netShopKHR.toLocaleString()}៛</div></div>
     `;
 
+    // Separated Table with updated label: "ប្រាក់សរុប ធ្វើសេវាកម្ម"
     document.getElementById('commCycleLabel').innerText = agg.cycleLabel;
-    let stTable = `<table><thead><tr><th>ឈ្មោះជាង</th><th>ធីបប្រចាំថ្ងៃ (${selDate})</th><th>សេវាក្នុងកំឡុង ៣០%</th><th>ប្រាក់ ៣០% ត្រូវបើក</th></tr></thead><tbody>`;
+    let stTable = `<table><thead><tr><th>ឈ្មោះជាង</th><th>ធីបប្រចាំថ្ងៃ (${selDate})</th><th>ប្រាក់សរុប ធ្វើសេវាកម្ម</th><th>ប្រាក់ ៣០% ត្រូវបើក</th></tr></thead><tbody>`;
     window.appState.staffList.forEach(st => {
       const todayMySrvs = todaySrvs.filter(x => x.staff === st.name && x.curr === '$');
       const tipTodayU = todayMySrvs.reduce((a, b) => a + (b.tip || 0), 0);
@@ -1221,6 +1339,7 @@
     });
     document.getElementById('staffCommissionTable').innerHTML = stTable + `</tbody></table>`;
 
+    // Matrix Table
     let html = `<table><thead><tr><th>ផ្នែក</th><th>ទូទាត់</th>${SERVICES.map(s=>`<th>${s}</th>`).join('')}<th>សរុប</th></tr></thead><tbody>`;
     ['VIP', 'ខាងក្រោម'].forEach(z => {
       ['ABA', 'លុយក្រៅ'].forEach(p => {
@@ -1237,6 +1356,7 @@
     });
     document.getElementById('matrixTableWrap').innerHTML = html + `</tbody></table>`;
 
+    // All Feed with PIN Handover Tick
     const feed = [
       ...agg.services.map(x => {
         const c30 = x.commission30 !== undefined ? x.commission30 : +(x.amount * 0.30).toFixed(2);
@@ -1246,17 +1366,28 @@
       ...agg.products.map(x => ({ ...x, _type: 'products', label: `[ផលិតផល] ${x.name} (${x.staff})` })),
       ...agg.expenses.map(x => ({ ...x, _type: 'expenses', label: `[ចំណាយ] ${x.desc}` }))
     ];
-    document.getElementById('allLiveFeed').innerHTML = feed.map(x => `
-      <div class="log-item">
-        <div><strong>${x.label}</strong><br/><small style="color:#64748b">${x.dateKey} ${x.timestamp||''}</small></div>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <strong>${x._type==='expenses'?'-':''}${fmt(x.amount, x.curr)}</strong>
-          <button class="btn-print" style="padding:4px 8px;" onclick='printReceipt("${x._type}", ${JSON.stringify(x)})'>🖨️</button>
-          <button onclick="deleteEntry('${x.dateKey}', '${x._type}', '${x.id}')" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;font-weight:700;">✕</button>
-        </div>
-      </div>
-    `).join('');
+    document.getElementById('allLiveFeed').innerHTML = feed.map(x => {
+      const hasCash = x.pay === 'លុយក្រៅ';
+      const handed = !!x.cashHandedOver;
+      const safeLabel = x.label.replace(/'/g, "");
+      const tickBtn = hasCash
+        ? `<button type="button" class="handover-btn ${handed ? 'checked' : ''}" onclick="requestHandoverTick('${x.dateKey}', '${x._type}', '${x.id}', ${handed}, '${safeLabel}')">${handed ? '✓ Cash Drawer រួច' : '☐ Cash Drawer'}</button>`
+        : '';
 
+      return `
+        <div class="log-item">
+          <div><strong>${x.label}</strong><br/><small style="color:#64748b">${x.dateKey} ${x.timestamp||''}</small></div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+            <strong>${x._type==='expenses'?'-':''}${fmt(x.amount, x.curr)}</strong>
+            ${tickBtn}
+            <button class="btn-print" style="padding:4px 8px;" onclick='printReceipt("${x._type}", ${JSON.stringify(x)})'>🖨️</button>
+            <button onclick="deleteEntry('${x.dateKey}', '${x._type}', '${x.id}')" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;font-weight:700;">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Staff Manager List
     document.getElementById('staffManagerList').innerHTML = window.appState.staffList.map(st => {
       const cycleMySrvs = agg.cycleServices.filter(x => x.staff === st.name && x.curr === '$');
       const c30CycleU = cycleMySrvs.reduce((a, b) => a + (b.commission30 !== undefined ? b.commission30 : b.amount * 0.3), 0);
