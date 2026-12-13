@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M9 Barber Shop - POS v3.2</title>
+  <title>M9 Barber Shop - POS v3.3</title>
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -215,7 +215,6 @@
       <button onclick="closeCheckout()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
     </div>
 
-    <!-- Customer Loyalty Lookup -->
     <div style="margin-bottom:10px;">
       <label>ឈ្មោះ ឬ លេខទូរស័ព្ទភ្ញៀវ (ដើម្បីរាប់ចំនួនដង Free សេវា)</label>
       <input type="text" id="custSearchInput" list="customerSuggestions" placeholder="វាយឈ្មោះ ឬ 012..." oninput="checkCustomerHistory()" />
@@ -223,7 +222,6 @@
     </div>
     <div class="loyalty-alert" id="loyaltyAlert"></div>
 
-    <!-- Payment Method -->
     <div style="margin-bottom:10px;">
       <label>វិធីទូទាត់ថ្លៃសេវា</label>
       <div class="pill-group">
@@ -233,10 +231,9 @@
       </div>
     </div>
 
-    <!-- Tip Input (Daily Settled) -->
     <div class="form-row">
       <div>
-        <label>លុយធីបជាង (ទូទាត់ប្រចាំថ្ងៃ)</label>
+        <label>លុយធីបជាង (ភ្ញៀវបាញ់លើស)</label>
         <input type="number" id="tipAmount" value="0" min="0" inputmode="decimal" oninput="updateCheckoutCalc()" />
       </div>
       <div>
@@ -249,10 +246,9 @@
     </div>
 
     <div class="tip-note-box" id="tipNoteBox">
-      📌 <strong>លុយធីបត្រូវបានទូទាត់/ដកប្រចាំថ្ងៃដោយឡែក</strong> (ប្រព័ន្ធនឹងដកពី Cash Drawer ប្រចាំថ្ងៃ និងមិនលាយជាមួយប្រាក់ ៣០% ឡើយ)។
+      📌 <strong>លុយធីបត្រូវបានដកពីប្រអប់ជូនជាងប្រចាំថ្ងៃ</strong> (មិនប៉ះពាល់ដល់ប្រាក់ចំណេញ ៧០% របស់ហាងឡើយ)។
     </div>
 
-    <!-- Summary Box -->
     <div class="checkout-summary" id="checkoutSummaryBox"></div>
 
     <button class="btn-submit success" onclick="confirmCheckoutSubmit()">✓ បញ្ជាក់ការទូទាត់ & រក្សាទុក</button>
@@ -418,7 +414,6 @@
       <div class="summary-grid" id="grandSummary"></div>
     </div>
 
-    <!-- SEPARATE 30% PAYOUT CYCLE & DAILY TIP TABLE -->
     <div class="card">
       <div class="card-title">
         <span>✂️ ចែកដាច់៖ លុយធីប (ប្រចាំថ្ងៃ) នឹង ប្រាក់ ៣០%</span>
@@ -614,7 +609,6 @@
     document.getElementById('previewComm').innerText = `$${comm}`;
   };
 
-  // Checkout Modal Logic (Tips settled daily & separate from 30%)
   window.openCheckoutModal = () => {
     if (!window.appState.selectedStaff) return alert('សូមជ្រើសរើសឈ្មោះជាងជាមុនសិន!');
     if (window.appState.selectedServices.length === 0) return alert('សូមជ្រើសរើសសេវាកម្មយ៉ាងតិច ១ មុខ!');
@@ -676,7 +670,7 @@
       <div class="checkout-line"><span>ជាង៖</span><strong>${window.appState.selectedStaff} (${window.appState.zone})</strong></div>
       <div class="checkout-line"><span>សេវាកម្ម៖</span><strong>${window.appState.selectedServices.join(' + ')}</strong></div>
       <div class="checkout-line"><span>ថ្លៃសេវា (${window.appState.checkoutPay})៖</span><strong>${isFree ? 'FREE ($0)' : fmt(baseAmt, curr)}</strong></div>
-      <div class="checkout-line" style="color:#b45309;"><span>លុយធីប (ទូទាត់ប្រចាំថ្ងៃ)៖</span><strong>${fmt(tipAmt, curr)}</strong></div>
+      <div class="checkout-line" style="color:#b45309;"><span>លុយធីប (ដកជូនជាងប្រចាំថ្ងៃ)៖</span><strong>${fmt(tipAmt, curr)}</strong></div>
       <div class="checkout-line" style="color:#0284c7;"><span>ប្រាក់ ៣០% ជាង (តាមកាលកំណត់)៖</span><strong>${fmt(staffComm30, curr)}</strong></div>
       <div class="checkout-line" style="color:#15803d;"><span>ចំណូលហាងសុទ្ធ (៧០%)៖</span><strong>${fmt(shopNet, curr)}</strong></div>
     `;
@@ -869,7 +863,8 @@
 
   window.printSummaryReport = () => {
     const agg = getAggregatedData();
-    const drawerCashUSD = +(agg.cashUSD - agg.expUSD - agg.tipDailyUSD).toFixed(2);
+    const drawerCashUSD = +(agg.cashSrvUSD - agg.expUSD - agg.tipDailyUSD).toFixed(2);
+    const netShopUSD = +(agg.totalGrossUSD - agg.commUSD - agg.expUSD).toFixed(2);
     const area = document.getElementById('printArea');
     area.innerHTML = `
       <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">
@@ -877,12 +872,13 @@
         <span>${agg.label}</span>
       </div>
       <div>ABA សរុប ($): $${agg.abaTotalUSD}</div>
-      <div>លុយក្រៅ ($): $${agg.cashUSD}</div>
+      <div>លុយក្រៅសេវា ($): $${agg.cashSrvUSD}</div>
       <div>ធីបទូទាត់ប្រចាំថ្ងៃ: -$${agg.tipDailyUSD}</div>
+      <div>សល់ក្នុងប្រអប់ ($): $${drawerCashUSD}</div>
+      <div>ប្រាក់ ៣០% ជាង: -$${agg.commUSD}</div>
       <div>ចំណាយ: -$${agg.expUSD}</div>
       <div style="border-top:1px dashed #000;margin-top:4px;padding-top:4px;font-weight:bold;">
-        សល់ក្នុងប្រអប់ ($): $${drawerCashUSD}<br/>
-        ប្រាក់ ៣០% ជាង: $${agg.commUSD}
+        ប្រាក់ចំណេញហាងសុទ្ធ ($): $${netShopUSD}
       </div>
     `;
     window.print();
@@ -946,7 +942,6 @@
     const selMonth = selDate.slice(0, 7);
     if (!dKey.startsWith(selMonth)) return false;
     if (cycleMode === 'month') return true;
-    // 10-day cycle inside month: 01-10, 11-20, 21-31
     const selDay = parseInt(selDate.slice(8, 10), 10);
     const recDay = parseInt(dKey.slice(8, 10), 10);
     if (selDay <= 10) return recDay <= 10;
@@ -981,7 +976,7 @@
     });
 
     let abaSrvUSD = 0, abaSrvKHR = 0, abaTotalUSD = 0, abaTotalKHR = 0;
-    let cashUSD = 0, cashKHR = 0, expUSD = 0, expKHR = 0;
+    let cashSrvUSD = 0, cashSrvKHR = 0, expUSD = 0, expKHR = 0;
     let commUSD = 0, commKHR = 0, tipDailyUSD = 0, tipDailyKHR = 0;
 
     services.forEach(x => {
@@ -994,17 +989,26 @@
         if (x.curr === '$') { abaSrvUSD += x.amount; abaTotalUSD += (x.amount + tp); }
         else { abaSrvKHR += x.amount; abaTotalKHR += (x.amount + tp); }
       } else if (x.pay === 'លុយក្រៅ') {
-        if (x.curr === '$') { cashUSD += (x.amount + tp); }
-        else { cashKHR += (x.amount + tp); }
+        if (x.curr === '$') { cashSrvUSD += x.amount; }
+        else { cashSrvKHR += x.amount; }
       }
     });
 
     products.forEach(x => {
-      if (x.pay === 'ABA') { x.curr === '$' ? (abaSrvUSD += x.amount, abaTotalUSD += x.amount) : (abaSrvKHR += x.amount, abaTotalKHR += x.amount); }
-      else { x.curr === '$' ? cashUSD += x.amount : cashKHR += x.amount; }
+      if (x.pay === 'ABA') {
+        if (x.curr === '$') { abaSrvUSD += x.amount; abaTotalUSD += x.amount; }
+        else { abaSrvKHR += x.amount; abaTotalKHR += x.amount; }
+      } else {
+        if (x.curr === '$') { cashSrvUSD += x.amount; }
+        else { cashSrvKHR += x.amount; }
+      }
     });
 
     expenses.forEach(x => { x.curr === '$' ? expUSD += x.amount : expKHR += x.amount; });
+
+    // Total Gross Revenue (Services + Products, excluding Pass-Through Tips)
+    const totalGrossUSD = +(abaSrvUSD + cashSrvUSD).toFixed(2);
+    const totalGrossKHR = abaSrvKHR + cashSrvKHR;
 
     let cycleLabel = `កាលកំណត់ ប្រាក់ ៣០%៖ ប្រចាំថ្ងៃ (${selDate})`;
     if (cycleMode === '10days') {
@@ -1018,9 +1022,10 @@
     return {
       label, cycleLabel, cycleMode, cycleServices,
       services: services.reverse(), products: products.reverse(), expenses: expenses.reverse(),
+      totalGrossUSD, totalGrossKHR,
       abaSrvUSD: +abaSrvUSD.toFixed(2), abaSrvKHR,
       abaTotalUSD: +abaTotalUSD.toFixed(2), abaTotalKHR,
-      cashUSD: +cashUSD.toFixed(2), cashKHR,
+      cashSrvUSD: +cashSrvUSD.toFixed(2), cashSrvKHR,
       expUSD: +expUSD.toFixed(2), expKHR,
       commUSD: +commUSD.toFixed(2), commKHR,
       tipDailyUSD: +tipDailyUSD.toFixed(2), tipDailyKHR
@@ -1055,22 +1060,26 @@
     if (window.appState.role !== 'owner') return;
 
     const agg = getAggregatedData();
-    const drawerCashUSD = +(agg.cashUSD - agg.expUSD - agg.tipDailyUSD).toFixed(2);
-    const drawerCashKHR = agg.cashKHR - agg.expKHR - agg.tipDailyKHR;
-    const netShopUSD = +(agg.abaSrvUSD + agg.cashUSD - agg.tipDailyUSD - agg.commUSD - agg.expUSD).toFixed(2);
-    const netShopKHR = agg.abaSrvKHR + agg.cashKHR - agg.tipDailyKHR - agg.commKHR - agg.expKHR;
+    // Cash Drawer = Cash Sales - Daily Tip Paid Out to Staff - Cash Expenses
+    const drawerCashUSD = +(agg.cashSrvUSD - agg.tipDailyUSD - agg.expUSD).toFixed(2);
+    const drawerCashKHR = agg.cashSrvKHR - agg.tipDailyKHR - agg.expKHR;
 
-    document.getElementById('periodLabel').innerText = `កំពុងបង្ហាញ៖ ${agg.label}`;
+    // Exact Net Shop Profit = Total Sales (Services + Products) - 30% Staff Commission - Expenses
+    // Note: Also equals (ABA Total + Cash Drawer - 30% Staff Commission)
+    const netShopUSD = +(agg.totalGrossUSD - agg.commUSD - agg.expUSD).toFixed(2);
+    const netShopKHR = agg.totalGrossKHR - agg.commKHR - agg.expKHR;
+
+    document.getElementById('periodLabel').innerText = `កំពុងបង្ហាញ៖ ${agg.label} (ចំណូលលក់សរុប៖ $${agg.totalGrossUSD} | ${agg.totalGrossKHR.toLocaleString()}៛)`;
     document.getElementById('grandSummary').innerHTML = `
       <div class="stat-box"><div class="stat-label">លុយចូល ABA សរុប (រួមទាំងធីប)</div><div class="stat-val" style="color:var(--aba)">$${agg.abaTotalUSD} | ${agg.abaTotalKHR.toLocaleString()}៛</div></div>
       <div class="stat-box" style="background:#f0fdf4;border-color:#86efac;"><div class="stat-label" style="color:#15803d;">សាច់ប្រាក់សល់ក្នុងប្រអប់ (Cash Drawer)</div><div class="stat-val" style="color:#15803d">$${drawerCashUSD} | ${drawerCashKHR.toLocaleString()}៛</div></div>
-      <div class="stat-box"><div class="stat-label">លុយធីប (ទូទាត់ប្រចាំថ្ងៃ)</div><div class="stat-val" style="color:#b45309">$${agg.tipDailyUSD} | ${agg.tipDailyKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">លុយធីប (ភ្ញៀវបាញ់លើស/ដកប្រចាំថ្ងៃ)</div><div class="stat-val" style="color:#b45309">$${agg.tipDailyUSD} | ${agg.tipDailyKHR.toLocaleString()}៛</div></div>
       <div class="stat-box"><div class="stat-label">ប្រាក់ ៣០% ជាង (តាមកំឡុងពេល)</div><div class="stat-val" style="color:#0284c7">$${agg.commUSD} | ${agg.commKHR.toLocaleString()}៛</div></div>
       <div class="stat-box"><div class="stat-label">ចំណាយហាង (IV)</div><div class="stat-val" style="color:var(--expense)">-$${agg.expUSD} | -${agg.expKHR.toLocaleString()}៛</div></div>
       <div class="stat-box" style="background:#dcfce7;border-color:#22c55e;"><div class="stat-label" style="color:#15803d;">ប្រាក់ចំណេញហាងសុទ្ធ (៧០% - ចំណាយ)</div><div class="stat-val" style="color:#15803d;">$${netShopUSD} | ${netShopKHR.toLocaleString()}៛</div></div>
     `;
 
-    // Separated Table: Daily Tip vs 30% Commission by Cycle (Day / 10 Days / Month)
+    // Separated Table: Daily Tip vs 30% Commission by Cycle
     document.getElementById('commCycleLabel').innerText = agg.cycleLabel;
     let stTable = `<table><thead><tr><th>ឈ្មោះជាង</th><th>ធីបប្រចាំថ្ងៃ (${selDate})</th><th>សេវាក្នុងកំឡុង ៣០%</th><th>ប្រាក់ ៣០% ត្រូវបើក</th></tr></thead><tbody>`;
     window.appState.staffList.forEach(st => {
