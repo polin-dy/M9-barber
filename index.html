@@ -4,181 +4,298 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>M9 Barber Shop - POS v3.3</title>
-  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #0f172a;
+      --primary-soft: #1e293b;
       --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-bg: #e0f2fe;
       --vip: #b45309;
       --vip-bg: #fef3c7;
       --aba: #005b7f;
       --cash: #15803d;
       --expense: #b91c1c;
-      --bg: #f1f5f9;
+      --bg: #eef2f6;
       --card: #ffffff;
-      --border: #cbd5e1;
+      --border: #dbe2ea;
+      --text: #0f172a;
+      --muted: #64748b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Inter', 'Battambang', sans-serif; background: var(--bg); color: #0f172a; padding-bottom: 30px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', 'Battambang', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 44px;
+      line-height: 1.45;
+    }
 
     /* Role Screen */
     #roleScreen {
-      position: fixed; inset: 0; background: var(--primary); color: #fff;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      position: fixed; inset: 0;
+      background: linear-gradient(160deg, #090d16 0%, #0f172a 55%, #172554 100%);
+      color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center;
       padding: 24px; z-index: 999; text-align: center;
     }
     .role-card {
-      background: #1e293b; border: 1px solid #334155; border-radius: 16px;
-      padding: 20px; width: 100%; max-width: 360px; margin-top: 16px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px; padding: 24px; width: 100%; max-width: 380px; margin-top: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
     }
     .role-btn {
-      width: 100%; padding: 14px; border-radius: 10px; border: none;
+      width: 100%; padding: 15px 16px; border-radius: 12px; border: none;
       font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; margin-bottom: 12px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .btn-staff { background: var(--accent); color: #fff; }
-    .btn-owner { background: #f59e0b; color: #0f172a; }
-    .pin-box { display: none; margin-top: 10px; }
+    .role-btn:active { transform: scale(0.98); }
+    .btn-staff { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35); }
+    .btn-owner { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0f172a; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3); }
+    .pin-box { display: none; margin-top: 8px; }
     .pin-box input {
-      width: 100%; padding: 12px; border-radius: 8px; border: none;
-      text-align: center; font-size: 1.2rem; letter-spacing: 6px; margin-bottom: 8px;
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; text-align: center; font-size: 1.25rem; letter-spacing: 8px; margin-bottom: 10px;
     }
 
     /* Header with Background */
     header {
       position: relative;
-      background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.92)),
+      background-image: linear-gradient(to right, rgba(9, 13, 22, 0.86), rgba(15, 23, 42, 0.72), rgba(9, 13, 22, 0.88)),
                         url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1200&q=80');
       background-size: cover; background-position: center; color: #fff;
-      padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      padding: 18px 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
     }
-    .header-top { max-width: 740px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    .shop-title { font-size: 1.3rem; font-weight: 800; color: #fbbf24; text-shadow: 0 2px 4px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 8px; }
-    .shop-sub { font-size: 0.78rem; color: #e2e8f0; margin-top: 3px; }
-    .role-badge { font-size: 0.78rem; padding: 6px 12px; border-radius: 99px; font-weight: 700; background: #f59e0b; color: #0f172a; cursor: pointer; }
-    .role-badge.staff { background: var(--accent); color: #fff; }
-    .live-dot { display: inline-block; width: 9px; height: 9px; background: #22c55e; border-radius: 50%; animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .header-top {
+      max-width: 820px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .shop-title {
+      font-size: 1.35rem; font-weight: 800; color: #fbbf24;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .shop-sub {
+      font-size: 0.82rem; color: #f1f5f9; margin-top: 5px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .shop-sub input[type="date"] {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px; color: #fff; font-size: 0.8rem;
+      padding: 4px 8px; width: auto; font-weight: 600;
+    }
+    .role-badge {
+      font-size: 0.8rem; padding: 8px 14px; border-radius: 999px; font-weight: 700;
+      background: #fbbf24; color: #0f172a; cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35); white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
+    .role-badge:active { transform: scale(0.96); }
+    .role-badge.staff { background: #0284c7; color: #fff; }
+    .live-dot {
+      display: inline-block; width: 9px; height: 9px; background: #22c55e;
+      border-radius: 50%; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     /* Top Navigation */
-    .top-nav-wrap { background: #1e293b; position: sticky; top: 0; z-index: 50; border-bottom: 2px solid #334155; }
-    nav { max-width: 740px; margin: 0 auto; display: flex; overflow-x: auto; padding: 6px 8px; gap: 6px; }
+    .top-nav-wrap {
+      background: #162032;
+      position: sticky; top: 0; z-index: 50;
+      border-bottom: 1px solid #293852;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+    nav {
+      max-width: 820px; margin: 0 auto;
+      display: flex; overflow-x: auto; padding: 8px 10px; gap: 8px;
+    }
     nav::-webkit-scrollbar { display: none; }
     .nav-btn {
-      flex: 1; min-width: fit-content; background: rgba(255,255,255,0.06); border: 1px solid transparent;
-      border-radius: 8px; padding: 8px 10px; font-family: inherit; font-size: 0.82rem; color: #cbd5e1;
-      display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; white-space: nowrap;
+      flex: 1; min-width: fit-content;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px; padding: 10px 14px;
+      font-family: inherit; font-size: 0.86rem; font-weight: 600; color: #cbd5e1;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
     }
-    .nav-btn.active { background: var(--accent); color: #fff; font-weight: 700; border-color: #38bdf8; }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff; font-weight: 700; border-color: #38bdf8;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
     .owner-only { display: none; }
 
-    .container { max-width: 740px; margin: 0 auto; padding: 14px 12px; }
+    .container { max-width: 820px; margin: 0 auto; padding: 16px 14px; }
     .tab-content { display: none; }
-    .tab-content.active { display: block; }
+    .tab-content.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0.6; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
-    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
-    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 18px;
+      margin-bottom: 14px; border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      font-size: 1rem; font-weight: 700; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
 
     /* Step Flow */
-    .step-label { font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-    .step-num { background: var(--accent); color: #fff; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; }
-    .locked-section { opacity: 0.45; pointer-events: none; transition: opacity 0.2s; }
+    .step-label {
+      font-size: 0.92rem; font-weight: 700; color: var(--primary);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .step-num {
+      background: var(--accent); color: #fff; width: 24px; height: 24px;
+      border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 800; flex-shrink: 0;
+    }
+    .locked-section { opacity: 0.45; pointer-events: none; transition: opacity 0.2s ease; }
     .unlocked-section { opacity: 1; pointer-events: auto; }
 
     /* Zone & Multi-Service */
-    .zone-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .zone-btn { padding: 10px; border: 2px solid var(--border); border-radius: 10px; background: #fff; font-family: inherit; font-weight: 700; cursor: pointer; }
-    .zone-btn.active.vip { border-color: var(--vip); background: var(--vip-bg); color: var(--vip); }
-    .zone-btn.active.ground { border-color: var(--accent); background: #e0f2fe; color: var(--accent); }
-
-    .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .service-btn {
-      padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 8px;
-      background: #f8fafc; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
+    .zone-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .zone-btn {
+      min-height: 48px; padding: 12px 14px; border: 2px solid var(--border); border-radius: 12px;
+      background: #f8fafc; font-family: inherit; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease;
     }
-    .service-btn.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
-    .srv-price-tag { font-size: 0.78rem; background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 4px; }
-    .service-btn.selected .srv-price-tag { background: rgba(255,255,255,0.25); }
+    .zone-btn.active.vip {
+      border-color: var(--vip); background: var(--vip-bg); color: var(--vip);
+      box-shadow: 0 3px 10px rgba(180, 83, 9, 0.14);
+    }
+    .zone-btn.active.ground {
+      border-color: var(--accent); background: var(--accent-bg); color: var(--accent-dark);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.14);
+    }
+
+    .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .service-btn {
+      min-height: 52px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px;
+      background: #f8fafc; font-family: inherit; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      transition: all 0.14s ease;
+    }
+    .service-btn:hover { border-color: #94a3b8; background: #f1f5f9; }
+    .service-btn.selected {
+      border-color: var(--accent); background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff; box-shadow: 0 5px 14px rgba(2, 132, 199, 0.28);
+    }
+    .srv-price-tag {
+      font-size: 0.84rem; font-weight: 800; background: #e2e8f0; color: #0f172a;
+      padding: 4px 8px; border-radius: 7px;
+    }
+    .service-btn.selected .srv-price-tag { background: rgba(255, 255, 255, 0.24); color: #fff; }
 
     /* Live Calculation Banner */
     .calc-banner {
-      background: #f8fafc; border: 1.5px dashed var(--accent); border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, #f8fafc, #f0f9ff);
+      border: 1.5px solid #bae6fd; border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
 
     /* Inputs & Buttons */
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    label { display: block; font-size: 0.8rem; color: #475569; margin-bottom: 4px; font-weight: 600; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; color: #475569; margin-bottom: 5px; font-weight: 700; }
     input[type="text"], input[type="number"], input[type="password"], input[type="date"], select {
-      width: 100%; padding: 10px; border: 1.5px solid var(--border);
-      border-radius: 8px; font-family: inherit; font-size: 0.95rem; background: #fff;
+      width: 100%; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-family: inherit; font-size: 0.95rem; background: #fff; color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
     }
 
-    .pill-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pill-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .pill-group.two { grid-template-columns: 1fr 1fr; }
     .pill-opt {
-      padding: 9px 6px; border: 1.5px solid var(--border); border-radius: 8px;
-      text-align: center; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      min-height: 42px; padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 10px;
+      text-align: center; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; background: #f8fafc;
+      transition: all 0.14s ease;
     }
     .pill-opt.selected.aba { background: var(--aba); color: #fff; border-color: var(--aba); }
     .pill-opt.selected.cash { background: var(--cash); color: #fff; border-color: var(--cash); }
-    .pill-opt.selected.free { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    .pill-opt.selected.free { background: #7c3aed; color: #fff; border-color: #7c3aed); }
     .pill-opt.selected.curr { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .btn-submit {
-      width: 100%; padding: 12px; border: none; border-radius: 10px;
-      background: var(--accent); color: #fff; font-family: inherit;
+      width: 100%; min-height: 48px; padding: 13px 16px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; font-family: inherit;
       font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 6px;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25); transition: transform 0.12s ease;
     }
-    .btn-submit.success { background: var(--cash); }
-    .btn-submit.danger { background: var(--expense); }
-    .btn-print { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit.success { background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 6px 16px rgba(21, 128, 61, 0.25); }
+    .btn-submit.danger { background: linear-gradient(135deg, #dc2626, #b91c1c); box-shadow: 0 6px 16px rgba(185, 28, 28, 0.25); }
+    .btn-print {
+      background: #334155; color: #fff; border: none; padding: 7px 12px;
+      border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
 
     /* Checkout Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75);
       display: none; justify-content: center; align-items: center; padding: 16px; z-index: 200;
+      backdrop-filter: blur(4px);
     }
     .modal-box {
-      background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 440px;
-      max-height: 92vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      background: #fff; border-radius: 18px; padding: 20px; width: 100%; max-width: 450px;
+      max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
     }
     .loyalty-alert {
       background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
-      padding: 8px 10px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 10px; display: none;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 12px; display: none;
     }
     .tip-note-box {
-      background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px;
-      padding: 8px 10px; margin-bottom: 10px; font-size: 0.78rem; color: #1e40af; display: none;
+      background: #eff6ff; border: 1px solid #93c5fd; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 0.8rem; color: #1e40af; display: none;
     }
     .checkout-summary {
-      background: #f1f5f9; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.86rem;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 14px; font-size: 0.88rem;
     }
-    .checkout-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .checkout-line { display: flex; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
+    .checkout-line:last-child { margin-bottom: 0; }
 
     /* Period Tabs & Tables */
-    .period-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-    .period-btn { padding: 8px; border: 1.5px solid var(--border); border-radius: 8px; background: #fff; font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .period-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .period-btn {
+      min-height: 40px; padding: 8px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: #f8fafc; font-family: inherit; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
     .period-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.84rem; gap: 8px; }
-    .badge { padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 4px; border-bottom: 1px solid #e2e8f0; font-size: 0.88rem; gap: 10px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; }
     .badge.vip { background: var(--vip-bg); color: var(--vip); }
-    .badge.ground { background: #e0f2fe; color: var(--accent); }
+    .badge.ground { background: var(--accent-bg); color: var(--accent-dark); }
     .badge.aba { background: #e0f2fe; color: var(--aba); }
     .badge.cash { background: #dcfce7; color: var(--cash); }
     .badge.free { background: #ede9fe; color: #6d28d9; }
     .badge.tip { background: #fef3c7; color: #b45309; }
 
-    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
-    .stat-label { font-size: 0.75rem; color: #64748b; }
-    .stat-val { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 0.98rem; font-weight: 800; margin-top: 4px; }
 
-    .report-table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 5px; text-align: center; white-space: nowrap; }
-    th { background: #f1f5f9; }
+    .report-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 6px; text-align: center; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 700; color: var(--primary); }
 
     #printArea { display: none; }
     @media print {
@@ -189,14 +306,21 @@
         width: 58mm; font-family: 'Battambang', monospace; font-size: 11px; color: #000;
       }
     }
+
+    @media (max-width: 540px) {
+      .service-grid, .form-row, .summary-grid { grid-template-columns: 1fr; }
+      .shop-title { font-size: 1.15rem; }
+      .calc-banner { flex-direction: column; align-items: stretch; }
+      .calc-banner > div:last-child { width: 100% !important; }
+    }
   </style>
 </head>
 <body>
 
 <!-- ROLE SCREEN -->
 <div id="roleScreen">
-  <h2 style="color:#fbbf24;">✂️ M9 Barber Shop</h2>
-  <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">ប្រព័ន្ធគ្រប់គ្រង POS (ធីបប្រចាំថ្ងៃ | ៣០% តាមកាលកំណត់)</p>
+  <h2 style="color:#fbbf24;font-size:1.6rem;">✂️ M9 Barber Shop</h2>
+  <p style="color:#cbd5e1; font-size:0.92rem; margin-top:6px;">ប្រព័ន្ធគ្រប់គ្រង POS (ធីបប្រចាំថ្ងៃ | ៣០% តាមកាលកំណត់)</p>
   <div class="role-card">
     <button class="role-btn btn-staff" onclick="enterStaffMode()">👨‍💼 ចូលជាបុគ្គលិក (បញ្ចូលទិន្នន័យ)</button>
     <button class="role-btn btn-owner" onclick="showPinInput()">👑 ចូលជាម្ចាស់ហាង (Admin / តាមដាន)</button>
@@ -212,17 +336,17 @@
   <div class="modal-box">
     <div class="card-title">
       <span>💳 ផ្ទាំងទូទាត់ប្រាក់ (Checkout)</span>
-      <button onclick="closeCheckout()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">✕</button>
+      <button onclick="closeCheckout()" style="background:#f1f5f9;border:none;width:32px;height:32px;border-radius:8px;font-size:1.1rem;cursor:pointer;">✕</button>
     </div>
 
-    <div style="margin-bottom:10px;">
+    <div style="margin-bottom:12px;">
       <label>ឈ្មោះ ឬ លេខទូរស័ព្ទភ្ញៀវ (ដើម្បីរាប់ចំនួនដង Free សេវា)</label>
       <input type="text" id="custSearchInput" list="customerSuggestions" placeholder="វាយឈ្មោះ ឬ 012..." oninput="checkCustomerHistory()" />
       <datalist id="customerSuggestions"></datalist>
     </div>
     <div class="loyalty-alert" id="loyaltyAlert"></div>
 
-    <div style="margin-bottom:10px;">
+    <div style="margin-bottom:12px;">
       <label>វិធីទូទាត់ថ្លៃសេវា</label>
       <div class="pill-group">
         <div class="pill-opt selected aba" onclick="setCheckoutPay('ABA', this)">ABA</div>
@@ -264,7 +388,8 @@
     <div>
       <div class="shop-title"><span class="live-dot"></span>✂️ M9 Barber Shop</div>
       <div class="shop-sub">
-        កាលបរិច្ឆេទ៖ <input type="date" id="reportDate" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:6px;color:#fff;font-size:0.78rem;padding:2px 6px;width:auto;" />
+        <span>កាលបរិច្ឆេទ៖</span>
+        <input type="date" id="reportDate" />
       </div>
     </div>
     <span id="roleBadge" class="role-badge staff" onclick="switchRole()">បុគ្គលិក (ប្តូរ)</span>
@@ -295,7 +420,7 @@
         <button type="button" class="zone-btn ground" onclick="setZone('ខាងក្រោម', this)">💈 II. ខាងក្រោម</button>
       </div>
 
-      <div style="margin-bottom:14px;">
+      <div style="margin-bottom:16px;">
         <select id="staffDropdown" onchange="onStaffDropdownChange()">
           <option value="">-- សូមចុចជ្រើសរើសឈ្មោះជាង --</option>
         </select>
@@ -307,12 +432,12 @@
 
         <div class="calc-banner">
           <div>
-            <div style="font-size:0.78rem;color:#64748b;">តម្លៃសេវាសរុប៖ <strong id="previewTotal">$0</strong></div>
-            <div style="font-size:0.78rem;color:#0284c7;">ប្រាក់ ៣០% ជាង៖ <strong id="previewComm">$0</strong></div>
+            <div style="font-size:0.86rem;color:#334155;margin-bottom:3px;">តម្លៃសេវាសរុប៖ <strong id="previewTotal" style="font-size:1.05rem;color:#0f172a;">$0</strong></div>
+            <div style="font-size:0.84rem;color:#0284c7;">ប្រាក់ ៣០% ជាង៖ <strong id="previewComm" style="font-size:1rem;">$0</strong></div>
           </div>
-          <div style="width:110px;">
-            <label style="font-size:0.7rem;">កែតម្លៃ (បើមាន)</label>
-            <input type="number" id="srvAmount" value="0" inputmode="decimal" oninput="updateLiveCommPreview()" style="padding:6px;font-weight:700;" />
+          <div style="width:130px;">
+            <label style="font-size:0.74rem;">កែតម្លៃ (បើមាន)</label>
+            <input type="number" id="srvAmount" value="0" inputmode="decimal" oninput="updateLiveCommPreview()" style="min-height:40px;padding:7px 10px;font-weight:700;" />
           </div>
         </div>
 
@@ -321,7 +446,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>ប្រតិបត្តិការថ្ងៃនេះ</span><span id="srvCount">0</span></div>
+      <div class="card-title"><span>ប្រតិបត្តិការថ្ងៃនេះ</span><span id="srvCount" class="badge ground">0 ដង</span></div>
       <div id="serviceLog"></div>
     </div>
   </div>
@@ -353,7 +478,7 @@
           </div>
         </div>
       </div>
-      <div style="margin-bottom:10px;">
+      <div style="margin-bottom:12px;">
         <label>ការទូទាត់</label>
         <div class="pill-group two">
           <div class="pill-opt selected aba" onclick="setPill('prodPay', 'ABA', this)">ABA</div>
@@ -368,7 +493,7 @@
   <div id="tab-expense" class="tab-content">
     <div class="card">
       <div class="card-title"><span>IV. កត់ត្រាចំណាយ</span></div>
-      <div style="margin-bottom:10px;">
+      <div style="margin-bottom:12px;">
         <label>ចំណាយសម្រាប់</label>
         <input type="text" id="expDesc" placeholder="បរិយាយចំណាយ..." />
       </div>
@@ -393,7 +518,7 @@
   <div id="tab-customers" class="tab-content">
     <div class="card">
       <div class="card-title"><span>📒 បញ្ជីភ្ញៀវប្រចាំ (តាមដានចំនួនដង Free សេវា)</span></div>
-      <input type="text" id="filterCustomerBox" placeholder="🔍 ស្វែងរកតាមឈ្មោះ ឬ លេខទូរស័ព្ទ..." oninput="renderCustomerList()" style="margin-bottom:10px;" />
+      <input type="text" id="filterCustomerBox" placeholder="🔍 ស្វែងរកតាមឈ្មោះ ឬ លេខទូរស័ព្ទ..." oninput="renderCustomerList()" style="margin-bottom:12px;" />
       <div id="customerDirectoryList"></div>
     </div>
   </div>
@@ -410,20 +535,20 @@
         <button class="period-btn" onclick="setReportPeriod('month', this)">ប្រចាំខែ</button>
         <button class="period-btn" onclick="setReportPeriod('year', this)">ប្រចាំឆ្នាំ</button>
       </div>
-      <div id="periodLabel" style="font-size:0.8rem;color:#64748b;margin-bottom:8px;font-weight:700;"></div>
+      <div id="periodLabel" style="font-size:0.82rem;color:#64748b;margin-bottom:10px;font-weight:700;"></div>
       <div class="summary-grid" id="grandSummary"></div>
     </div>
 
     <div class="card">
       <div class="card-title">
         <span>✂️ ចែកដាច់៖ លុយធីប (ប្រចាំថ្ងៃ) នឹង ប្រាក់ ៣០%</span>
-        <select id="payoutCycleSelect" onchange="renderUI()" style="width:auto;padding:4px 8px;font-size:0.78rem;font-weight:700;background:#e0f2fe;border-color:#0284c7;color:#0369a1;">
+        <select id="payoutCycleSelect" onchange="renderUI()" style="width:auto;min-height:36px;padding:6px 10px;font-size:0.8rem;font-weight:700;background:#e0f2fe;border-color:#0284c7;color:#0369a1;">
           <option value="day">គិតប្រាក់ ៣០%៖ រាល់ថ្ងៃ</option>
           <option value="10days">គិតប្រាក់ ៣០%៖ ១០ ថ្ងៃម្តង</option>
           <option value="month">គិតប្រាក់ ៣០%៖ ១ ខែម្តង</option>
         </select>
       </div>
-      <div id="commCycleLabel" style="font-size:0.78rem;color:#0284c7;font-weight:700;margin-bottom:8px;"></div>
+      <div id="commCycleLabel" style="font-size:0.8rem;color:#0284c7;font-weight:700;margin-bottom:8px;"></div>
       <div class="report-table-wrap" id="staffCommissionTable"></div>
     </div>
 
@@ -478,7 +603,7 @@
   <div id="tab-price-cfg" class="tab-content">
     <div class="card">
       <div class="card-title"><span>⚙️ កំណត់តម្លៃសេវាកម្ម ($) ដោយ Admin</span></div>
-      <p style="font-size:0.78rem;color:#64748b;margin-bottom:10px;">កំណត់តម្លៃស្តង់ដារសម្រាប់ផ្នែក <strong>VIP</strong> និង <strong>ខាងក្រោម</strong>។ ពេលបុគ្គលិកចុចរើសសេវាកម្ម តម្លៃនេះនឹងលោតឡើងដោយស្វ័យប្រវត្តិ។</p>
+      <p style="font-size:0.82rem;color:#64748b;margin-bottom:12px;">កំណត់តម្លៃស្តង់ដារសម្រាប់ផ្នែក <strong>VIP</strong> និង <strong>ខាងក្រោម</strong>។ ពេលបុគ្គលិកចុចរើសសេវាកម្ម តម្លៃនេះនឹងលោតឡើងដោយស្វ័យប្រវត្តិ។</p>
       <div id="priceConfigForm"></div>
       <button class="btn-submit success" onclick="saveServicePrices()">✓ រក្សាទុកតម្លៃសេវាកម្ម</button>
     </div>
@@ -780,9 +905,9 @@
     document.getElementById('priceConfigForm').innerHTML = SERVICES.map(s => {
       const p = window.appState.servicePrices[s] || { VIP: 0, 'ខាងក្រោម': 0 };
       return `
-        <div class="form-row" style="align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;">
-          <div><strong>✂️ ${s}</strong></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div class="form-row" style="align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;">
+          <div><strong style="font-size:0.95rem;">✂️ ${s}</strong></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div><label>VIP ($)</label><input type="number" id="price_vip_${s}" value="${p.VIP}" /></div>
             <div><label>ខាងក្រោម ($)</label><input type="number" id="price_gnd_${s}" value="${p['ខាងក្រោម']}" /></div>
           </div>
@@ -985,7 +1110,6 @@
       if (x.curr === '$') { commUSD += c30; tipDailyUSD += tp; }
       else { commKHR += c30; tipDailyKHR += tp; }
 
-      // Tips are separate ABA transfers, not service revenue or cash-drawer payments.
       if (x.curr === '$') { abaTotalUSD += tp; }
       else { abaTotalKHR += tp; }
 
@@ -1010,7 +1134,6 @@
 
     expenses.forEach(x => { x.curr === '$' ? expUSD += x.amount : expKHR += x.amount; });
 
-    // Total Gross Revenue (Services + Products, excluding Pass-Through Tips)
     const totalGrossUSD = +(abaSrvUSD + cashSrvUSD).toFixed(2);
     const totalGrossKHR = abaSrvKHR + cashSrvKHR;
 
@@ -1052,10 +1175,10 @@
             <strong>${x.service}</strong> (${x.staff})<br/>
             <small style="color:#64748b;">ភ្ញៀវ៖ ${x.customer || 'ទូទៅ'} | ៣០%៖ ${fmt(c30, x.curr)} ${tipNote}</small>
           </div>
-          <div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
             <span class="badge ${x.pay==='ABA'?'aba':(x.pay==='FREE'?'free':'cash')}">${x.pay}</span>
             <strong>${fmt(x.amount, x.curr)}</strong>
-            <button class="btn-print" style="margin-left:4px;padding:3px 6px;" onclick='printReceipt("services", ${JSON.stringify(x)})'>🖨️</button>
+            <button class="btn-print" style="padding:5px 8px;" onclick='printReceipt("services", ${JSON.stringify(x)})'>🖨️</button>
           </div>
         </div>
       `;
@@ -1064,11 +1187,8 @@
     if (window.appState.role !== 'owner') return;
 
     const agg = getAggregatedData();
-    // Tips arrive separately via ABA; only cash sales and expenses affect the drawer.
     const drawerCashUSD = +(agg.cashSrvUSD - agg.expUSD).toFixed(2);
     const drawerCashKHR = agg.cashSrvKHR - agg.expKHR;
-
-    // Net shop profit excludes tips: service/product sales - commission - expenses.
     const netShopUSD = +(agg.totalGrossUSD - agg.commUSD - agg.expUSD).toFixed(2);
     const netShopKHR = agg.totalGrossKHR - agg.commKHR - agg.expKHR;
 
@@ -1082,7 +1202,6 @@
       <div class="stat-box" style="background:#dcfce7;border-color:#22c55e;"><div class="stat-label" style="color:#15803d;">ប្រាក់ចំណេញហាងសុទ្ធ (៧០% - ចំណាយ)</div><div class="stat-val" style="color:#15803d;">$${netShopUSD} | ${netShopKHR.toLocaleString()}៛</div></div>
     `;
 
-    // Separated Table: Daily Tip vs 30% Commission by Cycle
     document.getElementById('commCycleLabel').innerText = agg.cycleLabel;
     let stTable = `<table><thead><tr><th>ឈ្មោះជាង</th><th>ធីបប្រចាំថ្ងៃ (${selDate})</th><th>សេវាក្នុងកំឡុង ៣០%</th><th>ប្រាក់ ៣០% ត្រូវបើក</th></tr></thead><tbody>`;
     window.appState.staffList.forEach(st => {
@@ -1102,7 +1221,6 @@
     });
     document.getElementById('staffCommissionTable').innerHTML = stTable + `</tbody></table>`;
 
-    // Matrix Table
     let html = `<table><thead><tr><th>ផ្នែក</th><th>ទូទាត់</th>${SERVICES.map(s=>`<th>${s}</th>`).join('')}<th>សរុប</th></tr></thead><tbody>`;
     ['VIP', 'ខាងក្រោម'].forEach(z => {
       ['ABA', 'លុយក្រៅ'].forEach(p => {
@@ -1119,7 +1237,6 @@
     });
     document.getElementById('matrixTableWrap').innerHTML = html + `</tbody></table>`;
 
-    // All Feed
     const feed = [
       ...agg.services.map(x => {
         const c30 = x.commission30 !== undefined ? x.commission30 : +(x.amount * 0.30).toFixed(2);
@@ -1132,15 +1249,14 @@
     document.getElementById('allLiveFeed').innerHTML = feed.map(x => `
       <div class="log-item">
         <div><strong>${x.label}</strong><br/><small style="color:#64748b">${x.dateKey} ${x.timestamp||''}</small></div>
-        <div style="display:flex;align-items:center;gap:4px;">
+        <div style="display:flex;align-items:center;gap:6px;">
           <strong>${x._type==='expenses'?'-':''}${fmt(x.amount, x.curr)}</strong>
-          <button class="btn-print" style="padding:3px 6px;" onclick='printReceipt("${x._type}", ${JSON.stringify(x)})'>🖨️</button>
-          <button onclick="deleteEntry('${x.dateKey}', '${x._type}', '${x.id}')" style="background:#fee2e2;color:#b91c1c;border:none;padding:3px 6px;border-radius:4px;cursor:pointer;">✕</button>
+          <button class="btn-print" style="padding:4px 8px;" onclick='printReceipt("${x._type}", ${JSON.stringify(x)})'>🖨️</button>
+          <button onclick="deleteEntry('${x.dateKey}', '${x._type}', '${x.id}')" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;font-weight:700;">✕</button>
         </div>
       </div>
     `).join('');
 
-    // Staff Manager List
     document.getElementById('staffManagerList').innerHTML = window.appState.staffList.map(st => {
       const cycleMySrvs = agg.cycleServices.filter(x => x.staff === st.name && x.curr === '$');
       const c30CycleU = cycleMySrvs.reduce((a, b) => a + (b.commission30 !== undefined ? b.commission30 : b.amount * 0.3), 0);
@@ -1150,7 +1266,7 @@
             <strong>👤 ${st.name}</strong> <span class="badge ground">${st.role}</span><br/>
             <small style="color:#475569">ប្រាក់ខែគោល៖ <strong>${fmt(st.salary || 0, st.currency || '$')}</strong> | ប្រាក់ ៣០% តាមកំឡុងពេល៖ <strong>$${+c30CycleU.toFixed(2)}</strong></small>
           </div>
-          ${!st.id.startsWith('def') ? `<button onclick="deleteStaffFromCloud('${st.id}')" style="background:#fee2e2;color:#b91c1c;border:none;padding:5px 8px;border-radius:6px;cursor:pointer;">លុប</button>` : ''}
+          ${!st.id.startsWith('def') ? `<button onclick="deleteStaffFromCloud('${st.id}')" style="background:#fee2e2;color:#b91c1c;border:none;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:700;">លុប</button>` : ''}
         </div>
       `;
     }).join('');
