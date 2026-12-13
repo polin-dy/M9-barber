@@ -246,7 +246,7 @@
     </div>
 
     <div class="tip-note-box" id="tipNoteBox">
-      📌 <strong>លុយធីបត្រូវបានដកពីប្រអប់ជូនជាងប្រចាំថ្ងៃ</strong> (មិនប៉ះពាល់ដល់ប្រាក់ចំណេញ ៧០% របស់ហាងឡើយ)។
+      📌 <strong>លុយធីបជាប្រាក់ចូល ABA ដាច់ដោយឡែកពីថ្លៃសេវា</strong> (មិនប៉ះពាល់ដល់ចំណូលសេវា ឬប្រាក់ចំណេញរបស់ហាងទេ)។
     </div>
 
     <div class="checkout-summary" id="checkoutSummaryBox"></div>
@@ -670,7 +670,7 @@
       <div class="checkout-line"><span>ជាង៖</span><strong>${window.appState.selectedStaff} (${window.appState.zone})</strong></div>
       <div class="checkout-line"><span>សេវាកម្ម៖</span><strong>${window.appState.selectedServices.join(' + ')}</strong></div>
       <div class="checkout-line"><span>ថ្លៃសេវា (${window.appState.checkoutPay})៖</span><strong>${isFree ? 'FREE ($0)' : fmt(baseAmt, curr)}</strong></div>
-      <div class="checkout-line" style="color:#b45309;"><span>លុយធីប (ដកជូនជាងប្រចាំថ្ងៃ)៖</span><strong>${fmt(tipAmt, curr)}</strong></div>
+      <div class="checkout-line" style="color:#b45309;"><span>លុយធីប (ចូល ABA ដាច់ដោយឡែក)៖</span><strong>${fmt(tipAmt, curr)}</strong></div>
       <div class="checkout-line" style="color:#0284c7;"><span>ប្រាក់ ៣០% ជាង (តាមកាលកំណត់)៖</span><strong>${fmt(staffComm30, curr)}</strong></div>
       <div class="checkout-line" style="color:#15803d;"><span>ចំណូលហាងសុទ្ធ (៧០%)៖</span><strong>${fmt(shopNet, curr)}</strong></div>
     `;
@@ -863,7 +863,7 @@
 
   window.printSummaryReport = () => {
     const agg = getAggregatedData();
-    const drawerCashUSD = +(agg.cashSrvUSD - agg.expUSD - agg.tipDailyUSD).toFixed(2);
+    const drawerCashUSD = +(agg.cashSrvUSD - agg.expUSD).toFixed(2);
     const netShopUSD = +(agg.totalGrossUSD - agg.commUSD - agg.expUSD).toFixed(2);
     const area = document.getElementById('printArea');
     area.innerHTML = `
@@ -873,7 +873,7 @@
       </div>
       <div>ABA សរុប ($): $${agg.abaTotalUSD}</div>
       <div>លុយក្រៅសេវា ($): $${agg.cashSrvUSD}</div>
-      <div>ធីបទូទាត់ប្រចាំថ្ងៃ: -$${agg.tipDailyUSD}</div>
+      <div>ធីបចូល ABA (ដាច់ពីថ្លៃសេវា): $${agg.tipDailyUSD}</div>
       <div>សល់ក្នុងប្រអប់ ($): $${drawerCashUSD}</div>
       <div>ប្រាក់ ៣០% ជាង: -$${agg.commUSD}</div>
       <div>ចំណាយ: -$${agg.expUSD}</div>
@@ -985,9 +985,13 @@
       if (x.curr === '$') { commUSD += c30; tipDailyUSD += tp; }
       else { commKHR += c30; tipDailyKHR += tp; }
 
+      // Tips are separate ABA transfers, not service revenue or cash-drawer payments.
+      if (x.curr === '$') { abaTotalUSD += tp; }
+      else { abaTotalKHR += tp; }
+
       if (x.pay === 'ABA') {
-        if (x.curr === '$') { abaSrvUSD += x.amount; abaTotalUSD += (x.amount + tp); }
-        else { abaSrvKHR += x.amount; abaTotalKHR += (x.amount + tp); }
+        if (x.curr === '$') { abaSrvUSD += x.amount; abaTotalUSD += x.amount; }
+        else { abaSrvKHR += x.amount; abaTotalKHR += x.amount; }
       } else if (x.pay === 'លុយក្រៅ') {
         if (x.curr === '$') { cashSrvUSD += x.amount; }
         else { cashSrvKHR += x.amount; }
@@ -1060,12 +1064,11 @@
     if (window.appState.role !== 'owner') return;
 
     const agg = getAggregatedData();
-    // Cash Drawer = Cash Sales - Daily Tip Paid Out to Staff - Cash Expenses
-    const drawerCashUSD = +(agg.cashSrvUSD - agg.tipDailyUSD - agg.expUSD).toFixed(2);
-    const drawerCashKHR = agg.cashSrvKHR - agg.tipDailyKHR - agg.expKHR;
+    // Tips arrive separately via ABA; only cash sales and expenses affect the drawer.
+    const drawerCashUSD = +(agg.cashSrvUSD - agg.expUSD).toFixed(2);
+    const drawerCashKHR = agg.cashSrvKHR - agg.expKHR;
 
-    // Exact Net Shop Profit = Total Sales (Services + Products) - 30% Staff Commission - Expenses
-    // Note: Also equals (ABA Total + Cash Drawer - 30% Staff Commission)
+    // Net shop profit excludes tips: service/product sales - commission - expenses.
     const netShopUSD = +(agg.totalGrossUSD - agg.commUSD - agg.expUSD).toFixed(2);
     const netShopKHR = agg.totalGrossKHR - agg.commKHR - agg.expKHR;
 
@@ -1073,7 +1076,7 @@
     document.getElementById('grandSummary').innerHTML = `
       <div class="stat-box"><div class="stat-label">លុយចូល ABA សរុប (រួមទាំងធីប)</div><div class="stat-val" style="color:var(--aba)">$${agg.abaTotalUSD} | ${agg.abaTotalKHR.toLocaleString()}៛</div></div>
       <div class="stat-box" style="background:#f0fdf4;border-color:#86efac;"><div class="stat-label" style="color:#15803d;">សាច់ប្រាក់សល់ក្នុងប្រអប់ (Cash Drawer)</div><div class="stat-val" style="color:#15803d">$${drawerCashUSD} | ${drawerCashKHR.toLocaleString()}៛</div></div>
-      <div class="stat-box"><div class="stat-label">លុយធីប (ភ្ញៀវបាញ់លើស/ដកប្រចាំថ្ងៃ)</div><div class="stat-val" style="color:#b45309">$${agg.tipDailyUSD} | ${agg.tipDailyKHR.toLocaleString()}៛</div></div>
+      <div class="stat-box"><div class="stat-label">លុយធីបចូល ABA (ដាច់ពីថ្លៃសេវា)</div><div class="stat-val" style="color:#b45309">$${agg.tipDailyUSD} | ${agg.tipDailyKHR.toLocaleString()}៛</div></div>
       <div class="stat-box"><div class="stat-label">ប្រាក់ ៣០% ជាង (តាមកំឡុងពេល)</div><div class="stat-val" style="color:#0284c7">$${agg.commUSD} | ${agg.commKHR.toLocaleString()}៛</div></div>
       <div class="stat-box"><div class="stat-label">ចំណាយហាង (IV)</div><div class="stat-val" style="color:var(--expense)">-$${agg.expUSD} | -${agg.expKHR.toLocaleString()}៛</div></div>
       <div class="stat-box" style="background:#dcfce7;border-color:#22c55e;"><div class="stat-label" style="color:#15803d;">ប្រាក់ចំណេញហាងសុទ្ធ (៧០% - ចំណាយ)</div><div class="stat-val" style="color:#15803d;">$${netShopUSD} | ${netShopKHR.toLocaleString()}៛</div></div>
