@@ -665,7 +665,7 @@
 
   const SERVICES = ['កក់', 'ត្រចៀក', 'ក្រចក', 'អ៊ុតត្រង់', 'កាត់សក់', 'លាបខ្មៅ', 'ម៉ាស្សាមុខ', 'ធ្វើសក់'];
   const OWNER_PIN = "1234";
-
+  const HANDOVER_PIN = "66221";
   const DEFAULT_PRICES = {
     'កក់': { VIP: 5, 'ខាងក្រោម': 3 },
     'ត្រចៀក': { VIP: 5, 'ខាងក្រោម': 3 },
@@ -752,19 +752,19 @@
     document.getElementById('handoverPinModal').style.display = 'none';
   };
 
-  window.confirmHandoverPin = () => {
-    const pin = document.getElementById('handoverPinInput').value.trim();
-    if (pin !== OWNER_PIN) {
-      return alert('លេខកូដបញ្ជាក់មិនត្រឹមត្រូវ!');
-    }
-    const target = window.appState.pendingHandover;
-    if (!target) return;
-    update(ref(db, `salon_records/${target.dateKey}/${target.type}/${target.id}`), {
-      cashHandedOver: target.nextState
-    }).then(() => {
-      closeHandoverPinModal();
-    });
-  };
+ window.confirmHandoverPin = () => {
+  const pin = document.getElementById('handoverPinInput').value.trim();
+  if (pin !== HANDOVER_PIN) {
+    return alert('លេខកូដបញ្ជាក់មិនត្រឹមត្រូវ!');
+  }
+  const target = window.appState.pendingHandover;
+  if (!target) return;
+  update(ref(db, `salon_records/${target.dateKey}/${target.type}/${target.id}`), {
+    cashHandedOver: target.nextState
+  }).then(() => {
+    closeHandoverPinModal();
+  });
+};
 
   window.setZone = (z, btn) => {
     window.appState.zone = z;
